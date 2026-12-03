@@ -1,0 +1,30 @@
+{
+  "name": "potstickers",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Open-source Churnkey alternative — drop-in Stripe cancel flows, dynamic retention offers, and failed-payment dunning recovery.",
+  "scripts": {
+    "dev": "next dev -p 3101",
+    "build": "next build",
+    "start": "next start -p 3101",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "test": "node --no-warnings --import ./scripts/ts-register.mjs --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "next": "^15.2.4",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "stripe": "^17.7.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.4",
+    "@types/react": "^19.0.6",
+    "@types/react-dom": "^19.0.4",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.5.3",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.7.3"
+  }
+}

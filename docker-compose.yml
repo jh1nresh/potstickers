@@ -1,0 +1,45 @@
+services:
+  potstickers:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: potstickers:latest
+    restart: unless-stopped
+    ports:
+      - "3101:3101"
+    environment:
+      - NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL:-http://localhost:3101}
+      - DATABASE_PATH=/data/potstickers.db
+      - POTSTICKERS_SESSION_SECRET=${POTSTICKERS_SESSION_SECRET:-change-me-in-production}
+      - POTSTICKERS_ADMIN_TOKEN=${POTSTICKERS_ADMIN_TOKEN:-}
+      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY:-}
+      - STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET:-}
+      - RESEND_API_KEY=${RESEND_API_KEY:-}
+      - SMTP_HOST=${SMTP_HOST:-}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_USER=${SMTP_USER:-}
+      - SMTP_PASS=${SMTP_PASS:-}
+      - DUNNING_FROM_EMAIL=${DUNNING_FROM_EMAIL:-billing@yourdomain.com}
+      - POTSTICKERS_EE_LICENSE_KEY=${POTSTICKERS_EE_LICENSE_KEY:-}
+    volumes:
+      - potstickers_data:/data
+
+  # Optional PostgreSQL production database:
+  # Run `docker compose --profile postgres up -d`
+  postgres:
+    image: postgres:16-alpine
+    profiles: ["postgres"]
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=potstickers
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-potstickers}
+      - POSTGRES_DB=potstickers
+    ports:
+      - "5432:5432"
+    volumes:
+      - potstickers_pg:/var/lib/postgresql/data
+      - ./db/postgres-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+
+volumes:
+  potstickers_data:
+  potstickers_pg:
