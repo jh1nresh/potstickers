@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowRight, Check, Layers, MailCheck, SlidersHorizontal } from "lucide-react";
 import { CancelFlowWidget } from "@/components/CancelFlowWidget";
 import { PotstickersLogo } from "@/components/Logo";
 import { SavingsCalculator } from "@/components/SavingsCalculator";
@@ -12,198 +13,303 @@ export default function HomePage() {
   const metrics = getDashboardMetrics(project.id);
 
   return (
-    <div className="min-h-screen bg-paper text-ink">
-      {/* Top Navigation */}
-      <header className="sticky top-0 z-30 border-b border-border/80 bg-paper/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5 sm:px-8">
-          <Link href="/" className="focus:outline-none">
-            <PotstickersLogo />
-          </Link>
-
-          <nav className="hidden items-center gap-7 text-sm font-medium text-ink-muted md:flex">
-            <a href="#compare" className="transition hover:text-ink">
-              vs Churnkey
-            </a>
-            <a href="#architecture" className="transition hover:text-ink">
-              How it works
-            </a>
-            <a href="#pricing" className="transition hover:text-ink">
-              Open-Core Pricing
-            </a>
-            <Link href="/widget" className="transition hover:text-ink">
-              Widget Demo
+    <div className="min-h-screen bg-stone-page text-stone-ink">
+      {/* Quiet Top Navigation */}
+      <header className="sticky top-0 z-30 border-b border-stone-hairline bg-stone-page/90 backdrop-blur-sm">
+        <div className="mx-auto flex h-16 max-w-[1160px] items-center justify-between px-6 sm:px-8">
+          <div className="flex items-center gap-10">
+            <Link
+              href="/"
+              className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta/35 rounded-[6px]"
+            >
+              <PotstickersLogo />
             </Link>
-          </nav>
 
-          <div className="flex items-center gap-2.5">
+            <nav
+              aria-label="Primary"
+              className="hidden items-center gap-7 text-[14px] text-stone-secondary md:flex"
+            >
+              <a
+                href="#compare"
+                className="transition-colors duration-150 ease-unslop hover:text-stone-ink"
+              >
+                Compare
+              </a>
+              <a
+                href="#architecture"
+                className="transition-colors duration-150 ease-unslop hover:text-stone-ink"
+              >
+                How it works
+              </a>
+              <a
+                href="#pricing"
+                className="transition-colors duration-150 ease-unslop hover:text-stone-ink"
+              >
+                Pricing
+              </a>
+              <Link
+                href="/widget"
+                className="transition-colors duration-150 ease-unslop hover:text-stone-ink"
+              >
+                Widget
+              </Link>
+            </nav>
+          </div>
+
+          <div className="flex items-center gap-5">
             <a
               href="https://github.com/jh1nresh/potstickers"
               target="_blank"
               rel="noreferrer"
-              className="hidden rounded-lg border border-border bg-white px-3.5 py-2 text-xs font-semibold text-ink transition hover:border-ink/30 sm:inline-flex items-center gap-1.5"
+              className="hidden text-[14px] text-stone-secondary transition-colors duration-150 ease-unslop hover:text-stone-ink sm:inline-block"
             >
-              <span>AGPL-3.0</span>
-              <span className="text-ink-subtle">·</span>
-              <span>GitHub</span>
+              GitHub
             </a>
             <Link
               href="/dashboard"
-              className="rounded-lg bg-ink px-4 py-2 text-xs font-semibold text-paper transition hover:bg-ink/90"
+              className="inline-flex h-[34px] items-center rounded-[8px] bg-stone-ink px-4 text-[13px] font-medium text-stone-card transition-[background-color,transform] duration-150 ease-unslop hover:bg-stone-ink/90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta/35"
             >
-              Founder Dashboard →
+              Dashboard
             </Link>
           </div>
         </div>
       </header>
 
-      {/* Hero Section with Live Interactive Cancel Flow */}
-      <section className="editorial-grid border-b border-border">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 items-start gap-12 px-5 py-14 sm:px-8 lg:grid-cols-12 lg:py-20">
-          {/* Left Editorial Pitch */}
-          <div className="lg:col-span-6 lg:pt-4">
-            <div className="inline-flex items-center gap-2 rounded-full border border-terracotta/25 bg-terracotta-soft px-3.5 py-1 text-xs font-semibold text-terracotta-dark">
-              <span className="h-1.5 w-1.5 rounded-full bg-terracotta" />
-              Open-Source Churnkey Alternative · Built for Stripe
-            </div>
+      {/* Scene Hero + Rising Live Interactive Cancel Flow */}
+      <section className="relative overflow-hidden border-b border-stone-hairline">
+        {/* Full-bleed morning-light stoneware steamer scene with soft edge fades */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[560px] select-none sm:h-[620px] lg:h-[660px]"
+        >
+          <img
+            src="/images/hero-scene.webp"
+            alt="Stoneware pot and bamboo steamer basket on a linen table in morning light"
+            fetchPriority="high"
+            width={1376}
+            height={768}
+            className="h-full w-full object-cover object-[76%_54%]"
+          />
+          {/* Left calm fade for headline legibility */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(90deg, #F7F4EE 0%, rgba(247,244,238,0.95) 28%, rgba(247,244,238,0.68) 46%, rgba(247,244,238,0.12) 64%, rgba(247,244,238,0) 78%)",
+            }}
+          />
+          {/* Top & bottom soft fades so zero rectangular edge exists */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(180deg, rgba(247,244,238,0.72) 0%, rgba(247,244,238,0) 14%, rgba(247,244,238,0) 68%, rgba(247,244,238,0.86) 88%, #F7F4EE 100%)",
+            }}
+          />
+        </div>
 
-            <h1 className="mt-6 font-serif text-4xl font-semibold leading-[1.08] tracking-tight text-ink sm:text-5xl lg:text-[54px]">
-              Stop paying $250/mo to keep your own customers.
+        <div className="relative mx-auto max-w-[1160px] px-6 sm:px-8">
+          {/* Upper Hero Copy sitting in calm open left two-thirds */}
+          <div className="max-w-[640px] pt-16 pb-12 sm:pt-20 lg:pt-[88px] lg:pb-14">
+            <h1 className="animate-rise font-serif text-[40px] font-normal leading-[1.04] tracking-[-0.025em] text-stone-ink sm:text-[52px] lg:text-[58px]">
+              Stop paying $250/mo to keep your own customers
             </h1>
 
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-muted sm:text-lg">
-              Drop in a Stripe cancel flow, serve rule-based retention offers, and
-              recover failed payments with idempotent dunning — self-hosted free
-              in 60 seconds, or managed Cloud Pro for{" "}
-              <span className="font-semibold text-ink">$29/mo flat</span>.
+            <p className="animate-rise-delay-1 mt-5 max-w-[34rem] text-[18px] font-normal leading-[28px] text-stone-secondary">
+              Drop-in Stripe cancel flows, rule-based retention offers, and idempotent
+              failed-payment recovery — self-hosted free or $29/mo flat
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <div className="animate-rise-delay-2 mt-8 flex flex-wrap items-center gap-3">
               <Link
                 href="/dashboard"
-                className="rounded-xl bg-terracotta px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-terracotta-dark"
+                className="inline-flex h-11 items-center rounded-[8px] bg-terracotta px-5 text-[14px] font-medium text-white shadow-surface-sm transition-[background-color,transform] duration-150 ease-unslop hover:bg-terracotta-hover active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta/40"
               >
-                Open Founder Dashboard
+                Open dashboard
               </Link>
               <Link
                 href="/widget"
-                className="rounded-xl border border-border bg-white px-5 py-3 text-sm font-semibold text-ink transition hover:border-ink/30"
+                className="inline-flex h-11 items-center rounded-[8px] border border-stone-hairline-strong bg-stone-card/90 px-5 text-[14px] font-medium text-stone-ink transition-[background-color,transform] duration-150 ease-unslop hover:bg-stone-card active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta/35"
               >
-                Launch Fullscreen Widget
+                Launch fullscreen widget
               </Link>
             </div>
-
-            {/* Real Live Database Proof Strip */}
-            <div className="mt-10 grid grid-cols-3 gap-3 border-t border-border pt-6">
-              <div>
-                <div className="font-mono text-2xl font-bold text-ink tabular-nums">
-                  {formatCurrencyCents(metrics.savedMrrCents)}
-                </div>
-                <div className="mt-0.5 text-xs text-ink-muted">
-                  Live Saved MRR
-                </div>
-              </div>
-              <div>
-                <div className="font-mono text-2xl font-bold text-sage tabular-nums">
-                  {metrics.saveRatePercent}%
-                </div>
-                <div className="mt-0.5 text-xs text-ink-muted">
-                  Cancel Save Rate
-                </div>
-              </div>
-              <div>
-                <div className="font-mono text-2xl font-bold text-ink tabular-nums">
-                  {formatCurrencyCents(metrics.recoveredDunningCents)}
-                </div>
-                <div className="mt-0.5 text-xs text-ink-muted">
-                  Dunning Recovered
-                </div>
-              </div>
-            </div>
-
-            <p className="mt-3 text-xs text-ink-subtle">
-              ↑ Real numbers from this instance&apos;s SQLite DB. Try the cancel flow on
-              the right — accepting an offer updates your dashboard immediately.
-            </p>
           </div>
 
-          {/* Right Live Interactive Widget */}
-          <div className="lg:col-span-6">
-            <div className="mb-2.5 flex items-center justify-between px-1">
-              <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-                Live Interactive Preview · Real API + SQLite
-              </span>
-              <span className="rounded-full border border-sage/30 bg-sage-soft px-2.5 py-0.5 font-mono text-[11px] font-semibold text-sage">
-                Try clicking a reason →
-              </span>
+          {/* Rising Live Product View */}
+          <div className="animate-rise-delay-3 pb-20 sm:pb-24">
+            <div className="overflow-hidden rounded-[16px] border border-stone-hairline bg-stone-card shadow-surface-float">
+              {/* Quiet App Preview Chrome */}
+              <div className="flex h-11 items-center justify-between border-b border-stone-hairline bg-stone-page px-5">
+                <div className="flex items-center gap-3">
+                  <span className="flex items-center gap-1.5" aria-hidden="true">
+                    <span className="h-2 w-2 rounded-full bg-stone-ink/15" />
+                    <span className="h-2 w-2 rounded-full bg-stone-ink/15" />
+                    <span className="h-2 w-2 rounded-full bg-stone-ink/15" />
+                  </span>
+                  <span className="text-[13px] font-medium text-stone-secondary">
+                    Acme Cloud · Cancel subscription
+                  </span>
+                </div>
+                <span className="font-mono text-[12px] text-stone-muted">
+                  Live preview · SQLite
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-12">
+                {/* Interactive Cancel Flow */}
+                <div className="border-b border-stone-hairline lg:col-span-7 lg:border-b-0 lg:border-r">
+                  <CancelFlowWidget
+                    apiKey={project.public_key}
+                    customerId="cus_hero_preview"
+                    customerEmail="maya@northstarlabs.io"
+                    subscriptionId="sub_1QHeroPreview"
+                    planName="Growth Plan"
+                    mrrCents={19900}
+                    compact
+                    frameless
+                    surface="stone"
+                  />
+                </div>
+
+                {/* Live Instance Retention Ledger */}
+                <div className="flex flex-col justify-between bg-stone-page/60 p-6 lg:col-span-5">
+                  <div>
+                    <div className="text-[12px] leading-4 tracking-[0.01em] text-stone-muted">
+                      Live instance ledger
+                    </div>
+                    <p className="mt-1.5 text-[13px] leading-5 text-stone-secondary">
+                      Accepting an offer updates SQLite immediately
+                    </p>
+
+                    <div className="mt-5 space-y-3">
+                      <div className="flex items-baseline justify-between border-b border-stone-hairline pb-3">
+                        <span className="text-[13px] text-stone-secondary">Saved MRR</span>
+                        <span className="font-mono text-[22px] font-medium leading-none text-terracotta tabular-nums">
+                          {formatCurrencyCents(metrics.savedMrrCents)}
+                        </span>
+                      </div>
+                      <div className="flex items-baseline justify-between border-b border-stone-hairline pb-3">
+                        <span className="text-[13px] text-stone-secondary">Cancel save rate</span>
+                        <span className="font-mono text-[22px] font-medium leading-none text-stone-ink tabular-nums">
+                          {metrics.saveRatePercent}%
+                        </span>
+                      </div>
+                      <div className="flex items-baseline justify-between">
+                        <span className="text-[13px] text-stone-secondary">
+                          Dunning recovered
+                        </span>
+                        <span className="font-mono text-[22px] font-medium leading-none text-stone-ink tabular-nums">
+                          {formatCurrencyCents(metrics.recoveredDunningCents)}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Signature 1px dashed terracotta receipt-perforation rule */}
+                    <div className="mt-6 receipt-rule pt-5">
+                      <div className="text-[12px] leading-4 tracking-[0.01em] text-stone-muted">
+                        Configured save offers
+                      </div>
+                      <div className="mt-3 space-y-2.5 text-[13px]">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-stone-secondary">Too expensive</span>
+                          <span className="font-mono text-[12px] text-stone-ink tabular-nums">
+                            30% off · 3 mo
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-stone-secondary">Temporary break</span>
+                          <span className="font-mono text-[12px] text-stone-ink tabular-nums">
+                            Pause · 1 mo
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-stone-secondary">Other reason</span>
+                          <span className="font-mono text-[12px] text-stone-ink tabular-nums">
+                            Starter Lite · $19/mo
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-6 border-t border-stone-hairline pt-4">
+                    <Link
+                      href="/dashboard"
+                      className="inline-flex items-center gap-2 text-[13px] font-medium text-stone-ink transition-colors duration-150 ease-unslop hover:text-terracotta"
+                    >
+                      <span>Inspect full dashboard</span>
+                      <ArrowRight size={16} strokeWidth={1.5} />
+                    </Link>
+                  </div>
+                </div>
+              </div>
             </div>
-            <CancelFlowWidget
-              apiKey={project.public_key}
-              customerId="cus_hero_preview"
-              customerEmail="maya@northstarlabs.io"
-              subscriptionId="sub_1QHeroPreview"
-              planName="Growth Plan"
-              mrrCents={19900}
-              compact
-            />
           </div>
         </div>
       </section>
 
-      {/* Bill Comparison vs Churnkey */}
-      <section id="compare" className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20">
+      {/* Cost Comparison vs Churnkey */}
+      <section id="compare" className="mx-auto max-w-[1160px] px-6 py-20 sm:px-8 sm:py-24">
         <SavingsCalculator />
 
-        <div className="mt-8 overflow-hidden rounded-2xl border border-border bg-white shadow-card">
+        <div className="mt-8 overflow-hidden rounded-[16px] border border-stone-hairline bg-stone-card shadow-surface-sm">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+            <table className="w-full text-left text-[14px]">
               <thead>
-                <tr className="border-b border-border bg-paper-warm/70 text-xs uppercase tracking-wider text-ink-muted">
-                  <th className="px-6 py-4 font-semibold">Capability</th>
-                  <th className="px-6 py-4 font-semibold">Churnkey</th>
-                  <th className="px-6 py-4 font-semibold text-terracotta-dark">
-                    Potstickers Self-Host
+                <tr className="border-b border-stone-hairline bg-stone-page text-[12px] text-stone-muted">
+                  <th className="px-6 py-3.5 font-medium">Capability</th>
+                  <th className="px-6 py-3.5 font-medium">Churnkey</th>
+                  <th className="px-6 py-3.5 font-medium text-stone-ink">
+                    Potstickers self-hosted
                   </th>
-                  <th className="px-6 py-4 font-semibold text-ink">
+                  <th className="px-6 py-3.5 font-medium text-terracotta">
                     Potstickers Cloud Pro
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/80">
+              <tbody className="divide-y divide-stone-hairline">
                 <tr>
-                  <td className="px-6 py-3.5 font-medium text-ink">Monthly price</td>
-                  <td className="px-6 py-3.5 font-mono text-ink-muted">$250 – $850+/mo</td>
-                  <td className="px-6 py-3.5 font-mono font-semibold text-sage">$0 forever</td>
-                  <td className="px-6 py-3.5 font-mono font-semibold text-ink">$29/mo flat</td>
-                </tr>
-                <tr>
-                  <td className="px-6 py-3.5 font-medium text-ink">Revenue-share tax</td>
-                  <td className="px-6 py-3.5 text-ink-muted">Scales with MRR</td>
-                  <td className="px-6 py-3.5 font-semibold text-sage">0%</td>
-                  <td className="px-6 py-3.5 font-semibold text-sage">0%</td>
-                </tr>
-                <tr>
-                  <td className="px-6 py-3.5 font-medium text-ink">
-                    Drop-in Stripe cancel modal &amp; coupons
+                  <td className="px-6 py-4 font-medium text-stone-ink">Monthly price</td>
+                  <td className="px-6 py-4 font-mono text-[13px] text-stone-secondary tabular-nums">
+                    $250 – $850+/mo
                   </td>
-                  <td className="px-6 py-3.5 text-ink-muted">Included</td>
-                  <td className="px-6 py-3.5 text-ink">Included (`/embed.js`)</td>
-                  <td className="px-6 py-3.5 text-ink">Included (Global CDN)</td>
+                  <td className="px-6 py-4 font-mono text-[13px] font-medium text-positive tabular-nums">
+                    $0 forever
+                  </td>
+                  <td className="px-6 py-4 font-mono text-[13px] font-medium text-stone-ink tabular-nums">
+                    $29/mo flat
+                  </td>
                 </tr>
                 <tr>
-                  <td className="px-6 py-3.5 font-medium text-ink">
+                  <td className="px-6 py-4 font-medium text-stone-ink">Revenue-share tax</td>
+                  <td className="px-6 py-4 text-stone-secondary">Scales with MRR</td>
+                  <td className="px-6 py-4 font-mono text-[13px] text-positive tabular-nums">0%</td>
+                  <td className="px-6 py-4 font-mono text-[13px] text-positive tabular-nums">0%</td>
+                </tr>
+                <tr>
+                  <td className="px-6 py-4 font-medium text-stone-ink">
+                    Drop-in Stripe cancel modal and coupons
+                  </td>
+                  <td className="px-6 py-4 text-stone-secondary">Included</td>
+                  <td className="px-6 py-4 text-stone-ink">Included (/embed.js)</td>
+                  <td className="px-6 py-4 text-stone-ink">Included (Global CDN)</td>
+                </tr>
+                <tr>
+                  <td className="px-6 py-4 font-medium text-stone-ink">
                     HMAC-verified idempotent dunning
                   </td>
-                  <td className="px-6 py-3.5 text-ink-muted">Included</td>
-                  <td className="px-6 py-3.5 text-ink">Included (Resend / SMTP)</td>
-                  <td className="px-6 py-3.5 text-ink">Included + Managed Mail</td>
+                  <td className="px-6 py-4 text-stone-secondary">Included</td>
+                  <td className="px-6 py-4 text-stone-ink">Included (Resend / SMTP)</td>
+                  <td className="px-6 py-4 text-stone-ink">Included + managed mail</td>
                 </tr>
                 <tr>
-                  <td className="px-6 py-3.5 font-medium text-ink">
-                    Source code &amp; data ownership
+                  <td className="px-6 py-4 font-medium text-stone-ink">
+                    Source code and data ownership
                   </td>
-                  <td className="px-6 py-3.5 text-ink-muted">Proprietary SaaS</td>
-                  <td className="px-6 py-3.5 font-semibold text-ink">AGPL-3.0 · Your DB</td>
-                  <td className="px-6 py-3.5 text-ink">Open Core · Export anytime</td>
+                  <td className="px-6 py-4 text-stone-secondary">Proprietary SaaS</td>
+                  <td className="px-6 py-4 text-stone-ink">AGPL-3.0 · Your database</td>
+                  <td className="px-6 py-4 text-stone-ink">Open core · Export anytime</td>
                 </tr>
               </tbody>
             </table>
@@ -211,32 +317,41 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Architecture / 3 Core Pillars */}
+      {/* Architecture / 3 Core Loops */}
       <section
         id="architecture"
-        className="border-y border-border bg-paper-warm/50 py-16 sm:py-20"
+        className="border-y border-stone-hairline bg-stone-raised/45 py-20 sm:py-24"
       >
-        <div className="mx-auto max-w-6xl px-5 sm:px-8">
-          <div className="max-w-2xl">
-            <span className="font-mono text-xs font-semibold uppercase tracking-wider text-terracotta">
-              Engineered for Reliability
-            </span>
-            <h2 className="mt-2 font-serif text-3xl font-semibold text-ink sm:text-4xl">
-              Three retention loops, zero black-box magic.
+        <div className="mx-auto max-w-[1160px] px-6 sm:px-8">
+          <div className="max-w-xl">
+            <div className="text-[12px] leading-4 tracking-[0.01em] text-stone-muted">
+              How it works
+            </div>
+            <h2 className="mt-2 font-sans text-[28px] sm:text-[34px] font-medium leading-[1.15] tracking-[-0.02em] text-stone-ink">
+              Three retention loops, no black boxes
             </h2>
           </div>
 
           <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
-            <div className="rounded-2xl border border-border bg-white p-6 shadow-card">
-              <div className="font-mono text-xs font-semibold text-terracotta">01 / CANCEL FLOW</div>
-              <h3 className="mt-2 font-serif text-xl font-semibold text-ink">
-                1-Line Drop-In Modal
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-                Load <code className="rounded bg-paper-warm px-1.5 py-0.5 font-mono text-xs text-ink">/embed.js</code>{" "}
-                on your billing page. Capture structured exit reasons before a user ever hits Stripe cancel.
-              </p>
-              <pre className="mt-4 overflow-x-auto rounded-xl bg-ink p-3.5 font-mono text-[11px] leading-relaxed text-paper">
+            <div className="flex flex-col justify-between rounded-[16px] border border-stone-hairline bg-stone-card p-6 shadow-surface-sm">
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-[12px] text-stone-muted">01 · Cancel flow</span>
+                  <Layers size={16} strokeWidth={1.5} className="text-stone-muted" />
+                </div>
+                <h3 className="mt-3 font-sans text-[18px] font-medium leading-6 text-stone-ink">
+                  One-line drop-in modal
+                </h3>
+                <p className="mt-2 text-[14px] leading-[22px] text-stone-secondary">
+                  Load{" "}
+                  <code className="rounded-[4px] bg-stone-raised px-1.5 py-0.5 font-mono text-[12px] text-stone-ink">
+                    /embed.js
+                  </code>{" "}
+                  on your billing page. Capture structured exit reasons before a subscriber cancels
+                  in Stripe.
+                </p>
+              </div>
+              <pre className="mt-5 overflow-x-auto rounded-[8px] bg-stone-ink p-4 font-mono text-[12px] leading-[18px] text-stone-page">
 {`Potstickers.openCancelFlow({
   apiKey: "${project.public_key}",
   subscriptionId: sub.id,
@@ -245,57 +360,78 @@ export default function HomePage() {
               </pre>
             </div>
 
-            <div className="rounded-2xl border border-border bg-white p-6 shadow-card">
-              <div className="font-mono text-xs font-semibold text-terracotta">02 / OFFER RULES</div>
-              <h3 className="mt-2 font-serif text-xl font-semibold text-ink">
-                Real Stripe Coupons &amp; Pauses
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-                Map each exit reason to a targeted save offer: repeating Stripe coupons (e.g., 30% off 3 months), billing pause, plan downgrade, or founder credit.
-              </p>
-              <div className="mt-4 space-y-2 rounded-xl border border-border bg-paper p-3.5 text-xs">
+            <div className="flex flex-col justify-between rounded-[16px] border border-stone-hairline bg-stone-card p-6 shadow-surface-sm">
+              <div>
                 <div className="flex items-center justify-between">
-                  <span className="text-ink-muted">Too expensive</span>
-                  <span className="rounded bg-terracotta-soft px-2 py-0.5 font-mono font-semibold text-terracotta-dark">
-                    30% off · 3mo
-                  </span>
+                  <span className="font-mono text-[12px] text-stone-muted">02 · Offer rules</span>
+                  <SlidersHorizontal size={16} strokeWidth={1.5} className="text-stone-muted" />
                 </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-ink-muted">Temporary break</span>
-                  <span className="rounded bg-sage-soft px-2 py-0.5 font-mono font-semibold text-sage">
-                    Pause · 1mo
-                  </span>
+                <h3 className="mt-3 font-sans text-[18px] font-medium leading-6 text-stone-ink">
+                  Real Stripe coupons and pauses
+                </h3>
+                <p className="mt-2 text-[14px] leading-[22px] text-stone-secondary">
+                  Map each exit reason to a repeating Stripe coupon, billing pause, plan downgrade,
+                  or founder credit.
+                </p>
+              </div>
+              <div className="mt-5 rounded-[8px] border border-stone-hairline bg-stone-page p-4 text-[13px]">
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-stone-secondary">Too expensive</span>
+                    <span className="font-mono text-[12px] text-terracotta tabular-nums">
+                      30% off · 3 mo
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-stone-secondary">Temporary break</span>
+                    <span className="font-mono text-[12px] text-stone-ink tabular-nums">
+                      Pause · 1 mo
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-stone-secondary">Other reason</span>
+                    <span className="font-mono text-[12px] text-stone-ink tabular-nums">
+                      Starter $19/mo
+                    </span>
+                  </div>
                 </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-ink-muted">Other reason</span>
-                  <span className="rounded bg-amber-soft px-2 py-0.5 font-mono font-semibold text-amber">
-                    Starter $19/mo
-                  </span>
+                <div className="mt-3.5 receipt-rule pt-3 flex items-center justify-between font-mono text-[12px] text-stone-muted">
+                  <span>MRR math</span>
+                  <span className="text-stone-ink">Strictly bounded</span>
                 </div>
               </div>
             </div>
 
-            <div className="rounded-2xl border border-border bg-white p-6 shadow-card">
-              <div className="font-mono text-xs font-semibold text-terracotta">03 / DUNNING</div>
-              <h3 className="mt-2 font-serif text-xl font-semibold text-ink">
-                Idempotent Failed-Payment Recovery
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-                Verifies Stripe <code className="rounded bg-paper-warm px-1.5 py-0.5 font-mono text-xs text-ink">stripe-signature</code>{" "}
-                HMACs, deduplicates webhook replays by event ID, and runs a 3-step Day 0 / Day 3 / Day 7 recovery sequence via Resend or SMTP.
-              </p>
-              <div className="mt-4 space-y-1.5 rounded-xl border border-border bg-paper p-3.5 font-mono text-[11px] text-ink-muted">
-                <div className="flex justify-between">
+            <div className="flex flex-col justify-between rounded-[16px] border border-stone-hairline bg-stone-card p-6 shadow-surface-sm">
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-[12px] text-stone-muted">03 · Dunning</span>
+                  <MailCheck size={16} strokeWidth={1.5} className="text-stone-muted" />
+                </div>
+                <h3 className="mt-3 font-sans text-[18px] font-medium leading-6 text-stone-ink">
+                  Idempotent payment recovery
+                </h3>
+                <p className="mt-2 text-[14px] leading-[22px] text-stone-secondary">
+                  Verifies{" "}
+                  <code className="rounded-[4px] bg-stone-raised px-1.5 py-0.5 font-mono text-[12px] text-stone-ink">
+                    stripe-signature
+                  </code>{" "}
+                  HMACs, deduplicates webhook replays by event ID, and runs Day 0, Day 3, and Day 7
+                  recovery mail.
+                </p>
+              </div>
+              <div className="mt-5 space-y-2.5 rounded-[8px] border border-stone-hairline bg-stone-page p-4 font-mono text-[12px] text-stone-secondary">
+                <div className="flex justify-between gap-2">
                   <span>invoice.payment_failed</span>
-                  <span className="text-terracotta-dark">→ Day 0 Mail</span>
+                  <span className="text-terracotta">Day 0 mail</span>
                 </div>
-                <div className="flex justify-between">
+                <div className="flex justify-between gap-2">
                   <span>replay same evt_id</span>
-                  <span className="text-ink-subtle">→ 0 dupes</span>
+                  <span className="text-stone-muted">0 duplicates</span>
                 </div>
-                <div className="flex justify-between">
+                <div className="flex justify-between gap-2">
                   <span>invoice.paid</span>
-                  <span className="text-sage">→ MRR Recovered</span>
+                  <span className="text-positive">MRR recovered</span>
                 </div>
               </div>
             </div>
@@ -304,138 +440,184 @@ export default function HomePage() {
       </section>
 
       {/* Open-Core Pricing Section */}
-      <section id="pricing" className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20">
-        <div className="text-center max-w-2xl mx-auto">
-          <span className="font-mono text-xs font-semibold uppercase tracking-wider text-terracotta">
-            Open-Core Commercial Model
-          </span>
-          <h2 className="mt-2 font-serif text-3xl font-semibold text-ink sm:text-4xl">
-            Free to self-host. Honest flat pricing in the cloud.
+      <section id="pricing" className="mx-auto max-w-[1160px] px-6 py-20 sm:px-8 sm:py-24">
+        <div className="max-w-xl">
+          <div className="text-[12px] leading-4 tracking-[0.01em] text-stone-muted">
+            Open-core pricing
+          </div>
+          <h2 className="mt-2 font-sans text-[28px] sm:text-[34px] font-medium leading-[1.15] tracking-[-0.02em] text-stone-ink">
+            Free to self-host, flat pricing in the cloud
           </h2>
-          <p className="mt-3 text-sm text-ink-muted">
-            No &ldquo;contact sales&rdquo; gates on core retention features. No percentage cut of the revenue you save.
+          <p className="mt-3 text-[15px] leading-6 text-stone-secondary">
+            No sales calls required for core retention features, and no percentage cut of the
+            revenue you save
           </p>
         </div>
 
         <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
-          {/* Tier 1: Self-Host */}
-          <div className="flex flex-col justify-between rounded-2xl border border-border bg-white p-7 shadow-card">
+          {/* Tier 1: Self-Hosted */}
+          <div className="flex flex-col justify-between rounded-[16px] border border-stone-hairline bg-stone-card p-6 shadow-surface-sm">
             <div>
-              <div className="font-mono text-xs font-semibold uppercase tracking-wider text-sage">
-                Community · AGPL-3.0
+              <div className="text-[12px] text-stone-muted">Community · AGPL-3.0</div>
+              <h3 className="mt-2 font-sans text-[20px] font-medium text-stone-ink">
+                Self-hosted
+              </h3>
+              <div className="mt-4 flex items-baseline gap-1.5">
+                <span className="font-mono text-[32px] font-medium leading-none text-stone-ink tabular-nums">
+                  $0
+                </span>
+                <span className="text-[13px] text-stone-muted">/ forever</span>
               </div>
-              <h3 className="mt-2 font-serif text-2xl font-semibold text-ink">Self-Hosted</h3>
-              <div className="mt-4 flex items-baseline gap-1">
-                <span className="font-mono text-4xl font-bold text-ink">$0</span>
-                <span className="text-sm text-ink-muted">/ forever</span>
-              </div>
-              <p className="mt-3 text-sm text-ink-muted">
-                Deploy on your own VPS, Fly.io, Railway, or Docker host in under a minute.
+              <p className="mt-3 text-[14px] leading-[22px] text-stone-secondary">
+                Deploy on your own VPS, Fly.io, Railway, or Docker host in under a minute
               </p>
-              <ul className="mt-6 space-y-2.5 text-sm text-ink-muted">
-                <li>✓ Unlimited cancel sessions &amp; offers</li>
-                <li>✓ Real Stripe coupons, pauses &amp; downgrades</li>
-                <li>✓ HMAC-verified dunning + Resend/SMTP</li>
-                <li>✓ Zero-config SQLite + PostgreSQL schema</li>
-                <li>✓ Full source code under AGPL-3.0</li>
+              <ul className="mt-6 space-y-3 border-t border-stone-hairline pt-5 text-[14px] text-stone-secondary">
+                {[
+                  "Unlimited cancel sessions and offers",
+                  "Real Stripe coupons, pauses, and downgrades",
+                  "HMAC-verified dunning via Resend or SMTP",
+                  "Zero-config SQLite and PostgreSQL schema",
+                  "Full source code under AGPL-3.0",
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-2.5">
+                    <Check
+                      size={16}
+                      strokeWidth={1.5}
+                      className="mt-0.5 shrink-0 text-stone-muted"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
               </ul>
             </div>
             <Link
               href="/dashboard"
-              className="mt-8 block w-full rounded-xl border border-ink bg-white py-2.5 text-center text-sm font-semibold text-ink transition hover:bg-ink hover:text-paper"
+              className="mt-8 inline-flex h-10 w-full items-center justify-center rounded-[8px] border border-stone-hairline-strong bg-stone-page text-[14px] font-medium text-stone-ink transition-[background-color,transform] duration-150 ease-unslop hover:bg-stone-raised active:scale-[0.98]"
             >
-              Launch Local Dashboard
+              Launch local dashboard
             </Link>
           </div>
 
           {/* Tier 2: Cloud Pro */}
-          <div className="flex flex-col justify-between rounded-2xl border-2 border-terracotta bg-white p-7 shadow-modal relative">
-            <div className="absolute -top-3 right-6 rounded-full bg-terracotta px-3 py-0.5 font-mono text-[11px] font-semibold text-white">
-              MOST POPULAR · 88% LESS THAN CHURNKEY
-            </div>
+          <div className="flex flex-col justify-between rounded-[16px] border border-terracotta/40 bg-stone-card p-6 shadow-surface-float">
             <div>
-              <div className="font-mono text-xs font-semibold uppercase tracking-wider text-terracotta">
-                Managed Cloud
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[12px] font-medium text-terracotta">Managed cloud</span>
+                <span className="font-mono text-[12px] text-stone-muted">Recommended</span>
               </div>
-              <h3 className="mt-2 font-serif text-2xl font-semibold text-ink">Cloud Pro</h3>
-              <div className="mt-4 flex items-baseline gap-1">
-                <span className="font-mono text-4xl font-bold text-ink">$29</span>
-                <span className="text-sm text-ink-muted">/ month flat</span>
+              <h3 className="mt-2 font-sans text-[20px] font-medium text-stone-ink">Cloud Pro</h3>
+              <div className="mt-4 flex items-baseline gap-1.5">
+                <span className="font-mono text-[32px] font-medium leading-none text-stone-ink tabular-nums">
+                  $29
+                </span>
+                <span className="text-[13px] text-stone-muted">/ month flat</span>
               </div>
-              <p className="mt-3 text-sm text-ink-muted">
-                Zero server maintenance, managed Postgres, high-deliverability dunning mail, and zero revenue tax.
+              <p className="mt-3 text-[14px] leading-[22px] text-stone-secondary">
+                Managed Postgres, edge CDN delivery, and high-deliverability dunning mail with zero
+                revenue tax
               </p>
-              <ul className="mt-6 space-y-2.5 text-sm text-ink-muted">
-                <li>✓ Everything in Self-Hosted</li>
-                <li>✓ Managed edge CDN for `/embed.js`</li>
-                <li>✓ Managed Resend dunning deliverability</li>
-                <li>✓ Custom domain &amp; white-label widget</li>
-                <li>✓ Daily backups + Slack recovery alerts</li>
+              <ul className="mt-6 space-y-3 receipt-rule pt-5 text-[14px] text-stone-secondary">
+                {[
+                  "Everything in Self-hosted",
+                  "Managed edge CDN for /embed.js",
+                  "Managed Resend dunning deliverability",
+                  "Custom domain and white-label widget",
+                  "Daily backups and Slack recovery alerts",
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-2.5">
+                    <Check
+                      size={16}
+                      strokeWidth={1.5}
+                      className="mt-0.5 shrink-0 text-terracotta"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
               </ul>
             </div>
             <Link
               href="/dashboard?tab=install"
-              className="mt-8 block w-full rounded-xl bg-terracotta py-2.5 text-center text-sm font-semibold text-white transition hover:bg-terracotta-dark"
+              className="mt-8 inline-flex h-10 w-full items-center justify-center rounded-[8px] bg-terracotta text-[14px] font-medium text-white transition-[background-color,transform] duration-150 ease-unslop hover:bg-terracotta-hover active:scale-[0.98]"
             >
-              Start Cloud Pro Trial
+              Start Cloud Pro trial
             </Link>
           </div>
 
           {/* Tier 3: Enterprise */}
-          <div className="flex flex-col justify-between rounded-2xl border border-border bg-paper-warm/50 p-7 shadow-card">
+          <div className="flex flex-col justify-between rounded-[16px] border border-stone-hairline bg-stone-page p-6">
             <div>
-              <div className="font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted">
-                Enterprise (`ee/`)
+              <div className="text-[12px] text-stone-muted">Enterprise (ee/)</div>
+              <h3 className="mt-2 font-sans text-[20px] font-medium text-stone-ink">Enterprise</h3>
+              <div className="mt-4 flex items-baseline gap-1.5">
+                <span className="font-mono text-[32px] font-medium leading-none text-stone-ink tabular-nums">
+                  $199
+                </span>
+                <span className="text-[13px] text-stone-muted">/ month</span>
               </div>
-              <h3 className="mt-2 font-serif text-2xl font-semibold text-ink">Enterprise</h3>
-              <div className="mt-4 flex items-baseline gap-1">
-                <span className="font-mono text-4xl font-bold text-ink">$199</span>
-                <span className="text-sm text-ink-muted">/ month</span>
-              </div>
-              <p className="mt-3 text-sm text-ink-muted">
-                Commercial license for high-scale teams running multiple Stripe accounts or strict compliance.
+              <p className="mt-3 text-[14px] leading-[22px] text-stone-secondary">
+                Commercial license for teams operating multiple Stripe accounts or strict compliance
               </p>
-              <ul className="mt-6 space-y-2.5 text-sm text-ink-muted">
-                <li>✓ SAML 2.0 / OIDC SSO (`ee/sso.ts`)</li>
-                <li>✓ Multi-workspace RBAC (`ee/workspaces.ts`)</li>
-                <li>✓ A/B offer experiments (`ee/experiments.ts`)</li>
-                <li>✓ Commercial license exemption (non-AGPL)</li>
-                <li>✓ Dedicated onboarding &amp; SLA</li>
+              <ul className="mt-6 space-y-3 border-t border-stone-hairline pt-5 text-[14px] text-stone-secondary">
+                {[
+                  "SAML 2.0 and OIDC SSO (ee/sso.ts)",
+                  "Multi-workspace RBAC (ee/workspaces.ts)",
+                  "A/B offer experiments (ee/experiments.ts)",
+                  "Commercial license exemption",
+                  "Dedicated onboarding and SLA",
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-2.5">
+                    <Check
+                      size={16}
+                      strokeWidth={1.5}
+                      className="mt-0.5 shrink-0 text-stone-muted"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
               </ul>
             </div>
             <Link
               href="/dashboard"
-              className="mt-8 block w-full rounded-xl border border-border bg-white py-2.5 text-center text-sm font-semibold text-ink transition hover:border-ink/40"
+              className="mt-8 inline-flex h-10 w-full items-center justify-center rounded-[8px] border border-stone-hairline-strong bg-stone-card text-[14px] font-medium text-stone-ink transition-[background-color,transform] duration-150 ease-unslop hover:bg-stone-raised active:scale-[0.98]"
             >
-              Inspect EE Architecture
+              Inspect EE architecture
             </Link>
           </div>
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="border-t border-border bg-paper-warm/40 py-10">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-5 text-xs text-ink-muted sm:flex-row sm:px-8">
+      {/* Quiet Footer */}
+      <footer className="border-t border-stone-hairline py-10">
+        <div className="mx-auto flex max-w-[1160px] flex-col items-center justify-between gap-4 px-6 text-[13px] text-stone-muted sm:flex-row sm:px-8">
           <div className="flex items-center gap-3">
-            <PotstickersLogo size={22} />
-            <span className="text-ink-subtle">·</span>
-            <span>Open-source Stripe retention &amp; dunning (AGPL-3.0)</span>
+            <PotstickersLogo size={20} />
+            <span aria-hidden="true">·</span>
+            <span>Open-source Stripe retention under AGPL-3.0</span>
           </div>
-          <div className="flex items-center gap-5 font-medium">
-            <Link href="/dashboard" className="hover:text-ink">
+          <div className="flex items-center gap-6">
+            <Link
+              href="/dashboard"
+              className="transition-colors duration-150 ease-unslop hover:text-stone-ink"
+            >
               Dashboard
             </Link>
-            <Link href="/widget" className="hover:text-ink">
+            <Link
+              href="/widget"
+              className="transition-colors duration-150 ease-unslop hover:text-stone-ink"
+            >
               Widget
             </Link>
-            <a href="/embed.js" className="hover:text-ink">
+            <a
+              href="/embed.js"
+              className="transition-colors duration-150 ease-unslop hover:text-stone-ink"
+            >
               embed.js
             </a>
             <a
               href="https://github.com/jh1nresh/potstickers"
               target="_blank"
               rel="noreferrer"
-              className="hover:text-ink"
+              className="transition-colors duration-150 ease-unslop hover:text-stone-ink"
             >
               GitHub
             </a>

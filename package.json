@@ -12,6 +12,7 @@
     "test": "node --no-warnings --import ./scripts/ts-register.mjs --test tests/*.test.ts"
   },
   "dependencies": {
+    "lucide-react": "^1.87.0",
     "next": "^15.2.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

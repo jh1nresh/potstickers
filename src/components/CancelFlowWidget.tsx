@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { ArrowRight, Check, RotateCcw, X } from "lucide-react";
 import { EXIT_REASONS, formatCurrencyCents } from "@/lib/retention";
 import type { CancelSession, ExitReasonCode, OfferRule } from "@/lib/types";
 
@@ -13,6 +14,8 @@ export interface CancelFlowWidgetProps {
   mrrCents?: number;
   embedded?: boolean;
   compact?: boolean;
+  frameless?: boolean;
+  surface?: "stone" | "app";
   onSessionComplete?: (payload: {
     session: CancelSession;
     action: { mode: string; actionRef: string; summary: string };
@@ -30,6 +33,8 @@ export function CancelFlowWidget({
   mrrCents = 19900,
   embedded = false,
   compact = false,
+  frameless = false,
+  surface = "app",
   onSessionComplete,
 }: CancelFlowWidgetProps) {
   const [step, setStep] = useState<WidgetStep>("reason");
@@ -46,6 +51,37 @@ export function CancelFlowWidget({
     actionRef: string;
     summary: string;
   } | null>(null);
+
+  const isStone = surface === "stone";
+  const t = isStone
+    ? {
+        card: "bg-stone-card border-stone-hairline",
+        raised: "bg-stone-page border-stone-hairline",
+        raisedMuted: "bg-stone-raised",
+        ink: "text-stone-ink",
+        secondary: "text-stone-secondary",
+        muted: "text-stone-muted",
+        hairline: "border-stone-hairline",
+        rowIdle: "border-stone-hairline bg-stone-card hover:bg-stone-page",
+        inputBg: "bg-stone-page focus:bg-stone-card",
+        primaryDark: "bg-stone-ink text-stone-card hover:bg-stone-ink/90",
+        secondaryBtn:
+          "border-stone-hairline-strong bg-stone-card text-stone-secondary hover:bg-stone-page hover:text-stone-ink",
+      }
+    : {
+        card: "bg-app-card border-app-hairline",
+        raised: "bg-app-page border-app-hairline",
+        raisedMuted: "bg-app-raised",
+        ink: "text-app-ink",
+        secondary: "text-app-secondary",
+        muted: "text-app-muted",
+        hairline: "border-app-hairline",
+        rowIdle: "border-app-hairline bg-app-card hover:bg-app-page",
+        inputBg: "bg-app-page focus:bg-app-card",
+        primaryDark: "bg-app-ink text-white hover:bg-app-ink/90",
+        secondaryBtn:
+          "border-app-hairline-strong bg-app-card text-app-secondary hover:bg-app-page hover:text-app-ink",
+      };
 
   useEffect(() => {
     let active = true;
@@ -150,70 +186,81 @@ export function CancelFlowWidget({
     }
   }
 
-  const offerBadgeText = offer
+  const offerSummaryLabel = offer
     ? offer.offer_type === "discount"
-      ? `${offer.discount_percent}% OFF · ${offer.duration_months} MO`
+      ? `${offer.discount_percent}% off for ${offer.duration_months} months`
       : offer.offer_type === "pause"
-        ? `PAUSE ${offer.pause_months} MO · $0 BILLED`
+        ? `Pause billing for ${offer.pause_months} month${offer.pause_months === 1 ? "" : "s"}`
         : offer.offer_type === "downgrade"
-          ? `${offer.downgrade_plan_name || "STARTER LITE"} · ${formatCurrencyCents(
+          ? `${offer.downgrade_plan_name || "Starter Lite"} at ${formatCurrencyCents(
               offer.downgrade_price_cents
-            )}/MO`
+            )}/mo`
           : offer.discount_percent > 0
-            ? `FOUNDER CREDIT · ${offer.discount_percent}% OFF`
-            : "FOUNDER PRIORITY"
+            ? `Founder credit · ${offer.discount_percent}% off`
+            : "Founder priority follow-up"
     : "";
 
   const stepIndex = step === "reason" ? 1 : step === "offer" ? 2 : 3;
 
   return (
     <div
-      className={`w-full rounded-2xl border border-border bg-white shadow-modal overflow-hidden ${
-        compact ? "" : "max-w-[540px]"
-      }`}
+      className={
+        frameless
+          ? "w-full"
+          : `w-full overflow-hidden rounded-[16px] border ${t.card} shadow-surface-float ${
+              compact ? "" : "max-w-[520px]"
+            }`
+      }
     >
       {/* Top chrome bar */}
-      <div className="flex items-center justify-between border-b border-border bg-paper-warm/70 px-5 py-3.5">
-        <div className="flex items-center gap-2.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-terracotta" />
-          <span className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
-            {projectName} · Cancel Subscription
-          </span>
-        </div>
-        <div className="flex items-center gap-3">
-          <span className="font-mono text-xs text-ink-subtle tabular-nums">
-            Step {stepIndex}/3
-          </span>
-          {embedded && (
-            <button
-              type="button"
-              onClick={handleCloseEmbed}
-              aria-label="Close modal"
-              className="rounded-md px-1.5 py-0.5 text-sm text-ink-muted hover:bg-border/60 hover:text-ink"
-            >
-              ✕
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Step progress bar */}
-      <div className="h-1 w-full bg-paper-warm">
+      {!frameless && (
         <div
-          className="h-full bg-terracotta transition-all duration-300"
-          style={{ width: `${(stepIndex / 3) * 100}%` }}
+          className={`flex h-12 items-center justify-between border-b ${t.hairline} ${
+            isStone ? "bg-stone-page" : "bg-app-page"
+          } px-5`}
+        >
+          <div className="flex items-center gap-2 text-[13px] font-medium">
+            <span className={t.ink}>{projectName}</span>
+            <span className={t.muted}>·</span>
+            <span className={t.secondary}>Cancel subscription</span>
+          </div>
+          <div className="flex items-center gap-3">
+            <span className={`font-mono text-[12px] ${t.muted} tabular-nums`}>
+              Step {stepIndex} of 3
+            </span>
+            {embedded && (
+              <button
+                type="button"
+                onClick={handleCloseEmbed}
+                aria-label="Close modal"
+                className={`inline-flex h-7 w-7 items-center justify-center rounded-[6px] ${t.muted} transition-colors duration-150 ease-unslop hover:${t.ink} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta/35`}
+              >
+                <X size={16} strokeWidth={1.5} />
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Step progress track — animates transform only */}
+      <div className={`h-[2px] w-full ${t.raisedMuted} overflow-hidden`}>
+        <div
+          className="h-full w-full origin-left bg-terracotta transition-transform duration-300 ease-unslop"
+          style={{ transform: `scaleX(${stepIndex / 3})` }}
         />
       </div>
 
-      <div className={compact ? "p-5" : "p-6 sm:p-7"}>
-        {/* Subscription context pill */}
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-paper px-3.5 py-2.5 text-xs">
-          <div>
-            <span className="font-semibold text-ink">{planName}</span>
-            <span className="mx-1.5 text-ink-subtle">·</span>
-            <span className="text-ink-muted">{customerEmail}</span>
+      <div className={compact ? "p-5 sm:p-6" : "p-6"}>
+        {/* Subscription context bar */}
+        <div
+          className={`mb-5 flex flex-wrap items-center justify-between gap-2 rounded-[8px] border ${t.raised} px-4 py-2.5 text-[13px]`}
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <span className={`font-medium ${t.ink}`}>{planName}</span>
+            <span className={t.muted}>·</span>
+            <span className={`truncate ${t.secondary}`}>{customerEmail}</span>
           </div>
-          <span className="font-mono font-semibold text-ink tabular-nums">
+          <span className={`font-mono text-[13px] font-medium ${t.ink} tabular-nums`}>
             {formatCurrencyCents(mrrCents)}/mo
           </span>
         </div>
@@ -221,7 +268,7 @@ export function CancelFlowWidget({
         {error && (
           <div
             role="alert"
-            className="mb-4 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-800"
+            className="mb-4 rounded-[8px] border border-negative/20 bg-negative-soft px-4 py-2.5 text-[13px] text-negative"
           >
             {error}
           </div>
@@ -230,11 +277,11 @@ export function CancelFlowWidget({
         {step === "reason" && (
           <form onSubmit={handleReasonSubmit} className="space-y-4">
             <div>
-              <h3 className="font-serif text-xl font-semibold text-ink">
-                Before you go — what prompted the cancel?
+              <h3 className={`font-sans text-[18px] font-medium leading-6 ${t.ink}`}>
+                What prompted the cancellation?
               </h3>
-              <p className="mt-1 text-xs text-ink-muted">
-                Pick the closest reason. Your answer shapes the options we show next.
+              <p className={`mt-1 text-[13px] leading-5 ${t.secondary}`}>
+                Select the closest reason to see available options
               </p>
             </div>
 
@@ -244,10 +291,10 @@ export function CancelFlowWidget({
                 return (
                   <label
                     key={reason.code}
-                    className={`flex cursor-pointer items-start gap-3 rounded-xl border px-3.5 py-2.5 transition-colors ${
+                    className={`flex cursor-pointer items-start gap-3 rounded-[8px] border px-4 py-2.5 transition-colors duration-150 ease-unslop ${
                       active
-                        ? "border-terracotta bg-terracotta-soft/70"
-                        : "border-border bg-white hover:border-ink-subtle/50 hover:bg-paper/60"
+                        ? "border-terracotta/50 bg-terracotta-soft/55"
+                        : t.rowIdle
                     }`}
                   >
                     <input
@@ -256,14 +303,26 @@ export function CancelFlowWidget({
                       value={reason.code}
                       checked={active}
                       onChange={() => setSelectedReason(reason.code)}
-                      className="mt-0.5 h-4 w-4 accent-[#C84B31]"
+                      className="sr-only"
                     />
+                    <span
+                      aria-hidden="true"
+                      className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors duration-150 ease-unslop ${
+                        active
+                          ? "border-terracotta bg-terracotta"
+                          : isStone
+                            ? "border-stone-hairline-strong bg-stone-card"
+                            : "border-app-hairline-strong bg-app-card"
+                      }`}
+                    >
+                      {active && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
+                    </span>
                     <span className="min-w-0">
-                      <span className="block text-sm font-medium text-ink">
+                      <span className={`block text-[14px] font-medium leading-5 ${t.ink}`}>
                         {reason.label}
                       </span>
                       {!compact && (
-                        <span className="block text-xs text-ink-muted">
+                        <span className={`mt-0.5 block text-[12px] leading-4 ${t.muted}`}>
                           {reason.helper}
                         </span>
                       )}
@@ -276,30 +335,31 @@ export function CancelFlowWidget({
             <div>
               <label
                 htmlFor="potstickers-note"
-                className="mb-1 block text-xs font-medium text-ink-muted"
+                className={`mb-1.5 block text-[12px] leading-4 ${t.secondary}`}
               >
-                Anything else we should know? <span className="text-ink-subtle">(optional)</span>
+                Additional context <span className={t.muted}>(optional)</span>
               </label>
               <textarea
                 id="potstickers-note"
                 rows={2}
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                placeholder="e.g. Pausing for Q4, or missing a specific integration..."
-                className="w-full rounded-xl border border-border bg-paper/50 px-3 py-2 text-sm text-ink placeholder:text-ink-subtle focus:border-terracotta focus:bg-white focus:outline-none"
+                placeholder="Share a note"
+                className={`w-full rounded-[8px] border ${t.hairline} ${t.inputBg} px-3 py-2 text-[14px] leading-5 ${t.ink} placeholder:${t.muted} transition-colors duration-150 ease-unslop focus:border-terracotta/60 focus:outline-none`}
               />
             </div>
 
             <div className="flex items-center justify-between pt-1">
-              <span className="text-[11px] text-ink-subtle">
-                Powered by <span className="font-semibold text-ink-muted">Potstickers</span>
+              <span className={`text-[12px] ${t.muted}`}>
+                Step {stepIndex} of 3 · Powered by Potstickers
               </span>
               <button
                 type="submit"
                 disabled={loading}
-                className="rounded-xl bg-ink px-5 py-2.5 text-sm font-semibold text-paper transition hover:bg-ink/90 disabled:opacity-60"
+                className={`inline-flex h-10 items-center gap-2 rounded-[8px] px-4 text-[14px] font-medium transition-[background-color,transform] duration-150 ease-unslop active:scale-[0.98] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta/35 ${t.primaryDark}`}
               >
-                {loading ? "Loading offer..." : "Continue →"}
+                <span>{loading ? "Loading offer" : "Continue"}</span>
+                <ArrowRight size={16} strokeWidth={1.5} />
               </button>
             </div>
           </form>
@@ -307,31 +367,47 @@ export function CancelFlowWidget({
 
         {step === "offer" && offer && (
           <div className="space-y-5">
-            <div className="rounded-2xl border border-terracotta/25 bg-terracotta-soft/75 p-5">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-terracotta px-2.5 py-1 font-mono text-[11px] font-semibold tracking-wide text-white">
-                {offerBadgeText}
+            <div className={`rounded-[12px] border border-terracotta/25 ${t.card} p-5`}>
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-[12px] leading-4 text-terracotta">
+                  Retention offer
+                </span>
+                <span className={`font-mono text-[12px] leading-4 ${t.muted}`}>
+                  {offerSummaryLabel}
+                </span>
               </div>
-              <h3 className="mt-3 font-serif text-2xl font-semibold leading-snug text-ink">
+
+              <h3 className={`mt-3 font-sans text-[20px] font-medium leading-[1.25] ${t.ink}`}>
                 {offer.headline}
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+              <p className={`mt-2 text-[14px] leading-[22px] ${t.secondary}`}>
                 {offer.description}
               </p>
 
-              {offer.offer_type === "discount" && (
-                <div className="mt-4 flex items-center justify-between rounded-xl border border-terracotta/20 bg-white/90 px-4 py-2.5 text-xs">
-                  <span className="text-ink-muted">New monthly rate</span>
-                  <span className="font-mono text-sm font-bold text-sage tabular-nums">
-                    {formatCurrencyCents(
-                      Math.round((mrrCents * (100 - offer.discount_percent)) / 100)
-                    )}
-                    /mo{" "}
-                    <span className="font-normal text-ink-subtle line-through">
-                      {formatCurrencyCents(mrrCents)}
+              {/* Signature 1px dashed terracotta receipt-perforation rule */}
+              <div className="mt-5 receipt-rule pt-4">
+                {offer.offer_type === "discount" ? (
+                  <div className="flex items-center justify-between text-[13px]">
+                    <span className={t.secondary}>Adjusted monthly rate</span>
+                    <span className="font-mono text-[15px] font-medium text-positive tabular-nums">
+                      {formatCurrencyCents(
+                        Math.round((mrrCents * (100 - offer.discount_percent)) / 100)
+                      )}
+                      /mo{" "}
+                      <span className={`ml-1 text-[13px] font-normal ${t.muted} line-through`}>
+                        {formatCurrencyCents(mrrCents)}
+                      </span>
                     </span>
-                  </span>
-                </div>
-              )}
+                  </div>
+                ) : (
+                  <div className="flex items-center justify-between text-[13px]">
+                    <span className={t.secondary}>Offer terms</span>
+                    <span className={`font-mono text-[13px] font-medium ${t.ink} tabular-nums`}>
+                      {offerSummaryLabel}
+                    </span>
+                  </div>
+                )}
+              </div>
             </div>
 
             <div className="space-y-2.5">
@@ -339,18 +415,18 @@ export function CancelFlowWidget({
                 type="button"
                 disabled={loading}
                 onClick={() => handleDecision(true)}
-                className="w-full rounded-xl bg-terracotta px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-terracotta-dark disabled:opacity-60"
+                className="inline-flex h-11 w-full items-center justify-center rounded-[8px] bg-terracotta px-5 text-[14px] font-medium text-white transition-[background-color,transform] duration-150 ease-unslop hover:bg-terracotta-hover active:scale-[0.98] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta/40"
               >
-                {loading ? "Applying in Stripe..." : offer.cta_label}
+                {loading ? "Applying in Stripe" : offer.cta_label}
               </button>
 
               <button
                 type="button"
                 disabled={loading}
                 onClick={() => handleDecision(false)}
-                className="w-full rounded-xl border border-border bg-white px-4 py-2.5 text-xs font-medium text-ink-muted transition hover:border-ink/30 hover:text-ink disabled:opacity-60"
+                className={`inline-flex h-10 w-full items-center justify-center rounded-[8px] border px-4 text-[13px] font-medium transition-[background-color,color,transform] duration-150 ease-unslop active:scale-[0.98] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta/35 ${t.secondaryBtn}`}
               >
-                No thanks, confirm cancellation at period end
+                No thanks, cancel at period end
               </button>
             </div>
           </div>
@@ -359,59 +435,82 @@ export function CancelFlowWidget({
         {step === "done" && session && (
           <div className="space-y-4">
             {session.outcome !== "canceled" ? (
-              <div className="rounded-2xl border border-sage/25 bg-sage-soft p-5">
-                <div className="inline-flex items-center gap-1.5 rounded-full bg-sage px-2.5 py-1 font-mono text-[11px] font-semibold text-white">
-                  SUBSCRIPTION SAVED · {formatCurrencyCents(session.saved_mrr_cents)}/MO RETAINED
+              <div className={`rounded-[12px] border ${t.hairline} ${t.card} p-5`}>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-positive">
+                    <Check size={16} strokeWidth={1.5} />
+                    <span>Subscription retained</span>
+                  </span>
+                  <span className="font-mono text-[12px] font-medium text-positive tabular-nums">
+                    {formatCurrencyCents(session.saved_mrr_cents)}/mo saved
+                  </span>
                 </div>
-                <h3 className="mt-3 font-serif text-2xl font-semibold text-ink">
-                  You&apos;re all set — glad you&apos;re staying!
+
+                <h3 className={`mt-3 font-sans text-[20px] font-medium leading-[1.25] ${t.ink}`}>
+                  Your plan stays active
                 </h3>
-                <p className="mt-1.5 text-sm text-ink-muted">
-                  {actionInfo?.summary || "Your retention offer has been applied to your subscription."}
+                <p className={`mt-1.5 text-[14px] leading-[22px] ${t.secondary}`}>
+                  {actionInfo?.summary ||
+                    "Your retention offer has been applied to your subscription."}
                 </p>
+
+                {/* Signature 1px dashed terracotta receipt-perforation rule */}
+                <div className="mt-5 receipt-rule pt-4 space-y-2 font-mono text-[12px] leading-4">
+                  <div className="flex justify-between gap-2">
+                    <span className={t.muted}>Session ID</span>
+                    <span className={t.ink}>{session.id}</span>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <span className={t.muted}>Stripe mode</span>
+                    <span className={t.ink}>{session.stripe_action_mode}</span>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <span className={t.muted}>Action ref</span>
+                    <span className={t.ink}>{session.stripe_action_ref}</span>
+                  </div>
+                </div>
               </div>
             ) : (
-              <div className="rounded-2xl border border-border bg-paper p-5">
-                <div className="inline-flex items-center gap-1.5 rounded-full bg-ink px-2.5 py-1 font-mono text-[11px] font-semibold text-paper">
-                  CANCELLATION SCHEDULED
+              <div className={`rounded-[12px] border ${t.raised} p-5`}>
+                <div className={`text-[12px] font-medium ${t.muted}`}>
+                  Cancellation scheduled
                 </div>
-                <h3 className="mt-3 font-serif text-2xl font-semibold text-ink">
-                  Your plan will end after this billing cycle
+                <h3 className={`mt-2 font-sans text-[20px] font-medium leading-[1.25] ${t.ink}`}>
+                  Your plan ends after this billing cycle
                 </h3>
-                <p className="mt-1.5 text-sm text-ink-muted">
-                  {actionInfo?.summary || "Thank you for your feedback. You can reactivate anytime."}
+                <p className={`mt-1.5 text-[14px] leading-[22px] ${t.secondary}`}>
+                  {actionInfo?.summary ||
+                    "Thank you for sharing feedback. You can reactivate at any time."}
                 </p>
+                <div
+                  className={`mt-4 border-t ${t.hairline} pt-3 space-y-2 font-mono text-[12px] leading-4`}
+                >
+                  <div className="flex justify-between gap-2">
+                    <span className={t.muted}>Session ID</span>
+                    <span className={t.ink}>{session.id}</span>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <span className={t.muted}>Action ref</span>
+                    <span className={t.ink}>{session.stripe_action_ref}</span>
+                  </div>
+                </div>
               </div>
             )}
-
-            <div className="rounded-xl border border-border bg-paper/70 px-4 py-3 font-mono text-xs text-ink-muted space-y-1">
-              <div className="flex justify-between gap-2">
-                <span>Session ID</span>
-                <span className="text-ink">{session.id}</span>
-              </div>
-              <div className="flex justify-between gap-2">
-                <span>Stripe Mode</span>
-                <span className="uppercase text-ink">{session.stripe_action_mode}</span>
-              </div>
-              <div className="flex justify-between gap-2">
-                <span>Action Ref</span>
-                <span className="text-ink">{session.stripe_action_ref}</span>
-              </div>
-            </div>
 
             <div className="flex items-center justify-between pt-1">
               <button
                 type="button"
                 onClick={handleReset}
-                className="text-xs font-semibold text-terracotta hover:text-terracotta-dark"
+                className="inline-flex items-center gap-1.5 text-[13px] font-medium text-terracotta transition-colors duration-150 ease-unslop hover:text-terracotta-hover"
               >
-                ↺ Run another flow test
+                <RotateCcw size={16} strokeWidth={1.5} />
+                <span>Run another test</span>
               </button>
               {embedded && (
                 <button
                   type="button"
                   onClick={handleCloseEmbed}
-                  className="rounded-lg bg-ink px-4 py-2 text-xs font-semibold text-paper hover:bg-ink/90"
+                  className={`inline-flex h-9 items-center rounded-[8px] px-4 text-[13px] font-medium transition-[background-color,transform] duration-150 ease-unslop active:scale-[0.98] ${t.primaryDark}`}
                 >
                   Return to app
                 </button>

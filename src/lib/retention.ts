@@ -183,11 +183,12 @@ export function selectOfferRule(rules: OfferRule[], reasonCode: ExitReasonCode):
 }
 
 export function formatCurrencyCents(cents: number, currency = "USD"): string {
-  const amount = (Number.isFinite(cents) ? cents : 0) / 100;
+  const amount = Math.round((Number.isFinite(cents) ? cents : 0) / 100);
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: currency.toUpperCase(),
-    maximumFractionDigits: amount % 1 === 0 ? 0 : 2,
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
   }).format(amount);
 }
 

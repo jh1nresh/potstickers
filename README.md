@@ -4,6 +4,10 @@
 
 > Self-host free forever under **GNU AGPL-3.0**, or run **Potstickers Cloud Pro** for **$29/mo flat**.
 
+![Potstickers Landing & Live Cancel Flow](./docs/landing-unslop.png)
+
+![Potstickers Founder Dashboard](./docs/dashboard-unslop.png)
+
 ---
 
 ## Why Potstickers?

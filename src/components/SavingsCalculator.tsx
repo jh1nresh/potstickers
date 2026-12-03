@@ -5,30 +5,30 @@ import React, { useState } from "react";
 export function SavingsCalculator() {
   const [mrrThousands, setMrrThousands] = useState(50);
 
-  // Churnkey starts at $250/mo and scales up with MRR / revenue share
+  // Churnkey starts at $250/mo and scales up with MRR tiers
   const churnkeyMonthly = mrrThousands <= 25 ? 250 : mrrThousands <= 100 ? 450 : 850;
   const cloudProMonthly = 29;
   const selfHostAnnualSavings = churnkeyMonthly * 12;
   const cloudProAnnualSavings = (churnkeyMonthly - cloudProMonthly) * 12;
 
   return (
-    <div className="rounded-2xl border border-border bg-white p-6 sm:p-8 shadow-card">
-      <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+    <div className="rounded-[16px] border border-stone-hairline bg-stone-card p-6 sm:p-8 shadow-surface-sm">
+      <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
         <div className="max-w-md">
-          <span className="font-mono text-xs font-semibold uppercase tracking-wider text-terracotta">
-            The Churnkey Tax Calculator
-          </span>
-          <h3 className="mt-2 font-serif text-2xl sm:text-3xl font-semibold text-ink">
-            Why pay a $3,000+/yr toll just to show a cancel modal?
-          </h3>
-          <p className="mt-2 text-sm text-ink-muted leading-relaxed">
-            Retention tools shouldn&apos;t eat the MRR they save. Slide your current SaaS MRR to compare annual cost.
+          <div className="text-[12px] leading-4 tracking-[0.01em] text-stone-muted">
+            Cost comparison
+          </div>
+          <h2 className="mt-2 font-sans text-[24px] sm:text-[28px] font-medium leading-[1.18] tracking-[-0.02em] text-stone-ink">
+            Compare annual retention cost by MRR
+          </h2>
+          <p className="mt-2 text-[14px] leading-[22px] text-stone-secondary">
+            Retention tooling should not take a growing cut of the subscriptions you save.
           </p>
 
-          <div className="mt-5">
-            <div className="flex items-center justify-between text-xs font-medium text-ink-muted">
-              <span>Your Monthly Recurring Revenue (MRR)</span>
-              <span className="font-mono text-base font-bold text-ink tabular-nums">
+          <div className="mt-6">
+            <div className="flex items-center justify-between text-[13px] leading-5">
+              <span className="text-stone-secondary">Monthly recurring revenue</span>
+              <span className="font-mono text-[15px] font-medium text-stone-ink tabular-nums">
                 ${mrrThousands}k / mo
               </span>
             </div>
@@ -40,9 +40,9 @@ export function SavingsCalculator() {
               value={mrrThousands}
               onChange={(e) => setMrrThousands(Number(e.target.value))}
               aria-label="Monthly recurring revenue in thousands"
-              className="mt-2 w-full accent-[#C84B31] cursor-pointer"
+              className="potstickers-range mt-3 w-full"
             />
-            <div className="mt-1 flex justify-between font-mono text-[11px] text-ink-subtle">
+            <div className="mt-2 flex justify-between font-mono text-[12px] leading-4 text-stone-muted tabular-nums">
               <span>$5k</span>
               <span>$50k</span>
               <span>$150k</span>
@@ -51,50 +51,66 @@ export function SavingsCalculator() {
           </div>
         </div>
 
-        <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-3 lg:max-w-xl">
-          <div className="rounded-xl border border-border bg-paper p-4">
-            <div className="text-xs font-medium text-ink-muted">Churnkey</div>
-            <div className="mt-2 font-mono text-2xl font-bold text-ink tabular-nums">
-              ${churnkeyMonthly}
-              <span className="text-xs font-normal text-ink-subtle">/mo</span>
+        <div className="grid flex-1 grid-cols-1 gap-4 sm:grid-cols-3 lg:max-w-[580px]">
+          <div className="flex flex-col justify-between rounded-[12px] border border-stone-hairline bg-stone-page p-5">
+            <div>
+              <div className="text-[13px] leading-5 text-stone-secondary">Churnkey</div>
+              <div className="mt-3 font-mono text-[28px] font-medium leading-none text-stone-ink tabular-nums">
+                ${churnkeyMonthly}
+                <span className="ml-1 font-sans text-[13px] font-normal text-stone-muted">
+                  /mo
+                </span>
+              </div>
             </div>
-            <div className="mt-1 font-mono text-xs text-ink-subtle tabular-nums">
-              ${(churnkeyMonthly * 12).toLocaleString()}/yr
-            </div>
-            <div className="mt-3 text-[11px] text-ink-muted">
-              Closed source · Usage tiers
+            <div className="mt-5 border-t border-stone-hairline pt-3">
+              <div className="font-mono text-[12px] leading-4 text-stone-secondary tabular-nums">
+                ${(churnkeyMonthly * 12).toLocaleString()}/yr billed
+              </div>
+              <div className="mt-1 text-[12px] leading-4 text-stone-muted">
+                Closed source, MRR tiers
+              </div>
             </div>
           </div>
 
-          <div className="rounded-xl border-2 border-terracotta bg-terracotta-soft/60 p-4">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-terracotta-dark">
+          <div className="flex flex-col justify-between rounded-[12px] border border-terracotta/30 bg-stone-card p-5 shadow-surface-sm">
+            <div>
+              <div className="text-[13px] font-medium leading-5 text-terracotta">
                 Potstickers Cloud
-              </span>
+              </div>
+              <div className="mt-3 font-mono text-[28px] font-medium leading-none text-stone-ink tabular-nums">
+                $29
+                <span className="ml-1 font-sans text-[13px] font-normal text-stone-muted">
+                  /mo
+                </span>
+              </div>
             </div>
-            <div className="mt-2 font-mono text-2xl font-bold text-ink tabular-nums">
-              $29
-              <span className="text-xs font-normal text-ink-subtle">/mo</span>
-            </div>
-            <div className="mt-1 font-mono text-xs font-semibold text-sage tabular-nums">
-              Save ${cloudProAnnualSavings.toLocaleString()}/yr
-            </div>
-            <div className="mt-3 text-[11px] text-ink-muted">
-              Flat rate · Zero revenue tax
+            <div className="mt-5 receipt-rule pt-3">
+              <div className="font-mono text-[12px] font-medium leading-4 text-positive tabular-nums">
+                Save ${cloudProAnnualSavings.toLocaleString()}/yr
+              </div>
+              <div className="mt-1 text-[12px] leading-4 text-stone-muted">
+                Flat rate, 0% revenue tax
+              </div>
             </div>
           </div>
 
-          <div className="rounded-xl border border-sage/35 bg-sage-soft/75 p-4">
-            <div className="text-xs font-semibold text-sage">Self-Hosted</div>
-            <div className="mt-2 font-mono text-2xl font-bold text-ink tabular-nums">
-              $0
-              <span className="text-xs font-normal text-ink-subtle">/mo</span>
+          <div className="flex flex-col justify-between rounded-[12px] border border-stone-hairline bg-stone-page p-5">
+            <div>
+              <div className="text-[13px] leading-5 text-stone-secondary">Self-hosted</div>
+              <div className="mt-3 font-mono text-[28px] font-medium leading-none text-stone-ink tabular-nums">
+                $0
+                <span className="ml-1 font-sans text-[13px] font-normal text-stone-muted">
+                  /mo
+                </span>
+              </div>
             </div>
-            <div className="mt-1 font-mono text-xs font-semibold text-sage tabular-nums">
-              Save ${selfHostAnnualSavings.toLocaleString()}/yr
-            </div>
-            <div className="mt-3 text-[11px] text-ink-muted">
-              AGPL-3.0 · 1-min Docker
+            <div className="mt-5 receipt-rule pt-3">
+              <div className="font-mono text-[12px] font-medium leading-4 text-positive tabular-nums">
+                Save ${selfHostAnnualSavings.toLocaleString()}/yr
+              </div>
+              <div className="mt-1 text-[12px] leading-4 text-stone-muted">
+                AGPL-3.0, Docker ready
+              </div>
             </div>
           </div>
         </div>
