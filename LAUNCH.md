@@ -12,6 +12,7 @@ Stop paying $250/mo for Churnkey just to show a cancel modal and send 3 failed-p
 I just open-sourced **Potstickers** — a drop-in Stripe cancel flow, retention offer engine, and idempotent dunning tool.
 
 Free to self-host (AGPL-3.0). 60-second Docker setup.
+Live demo: https://potstickers.jeezlabs.io
 GitHub: https://github.com/jh1nresh/potstickers
 
 **Tweet 2 (The Problem)**
@@ -43,9 +44,10 @@ One `<script>` tag on your billing page:
 - Clean `ee/` Open-Core boundary for SSO, multi-workspace & A/B experiments
 
 **Tweet 6 (CTA)**
-Clone it, run `npm run dev`, and test the interactive cancel flow + Stripe webhook simulator in under a minute:
+Try the live interactive demo or clone and run `npm run dev` in under a minute:
 
-https://github.com/jh1nresh/potstickers
+Live demo: https://potstickers.jeezlabs.io
+GitHub: https://github.com/jh1nresh/potstickers
 
 Self-host free forever, or grab Cloud Pro for $29/mo flat (zero revenue tax).
 Stars & PRs welcome — what retention offer saves the most customers for your SaaS?
@@ -59,7 +61,7 @@ Stars & PRs welcome — what retention offer saves the most customers for your S
 **Body:**
 Hi HN,
 
-I built Potstickers (https://github.com/jh1nresh/potstickers) because commercial Stripe retention tools like Churnkey start at $250/mo and scale up with your MRR just to host a cancel survey, apply a Stripe coupon/pause, and send a 3-step failed-payment dunning sequence.
+I built Potstickers (https://potstickers.jeezlabs.io · https://github.com/jh1nresh/potstickers) because commercial Stripe retention tools like Churnkey start at $250/mo and scale up with your MRR just to host a cancel survey, apply a Stripe coupon/pause, and send a 3-step failed-payment dunning sequence.
 
 Potstickers is an open-source (AGPL-3.0) alternative built with Next.js, TypeScript, and Node 22's built-in `node:sqlite` (with a PostgreSQL production schema and Docker Compose setup):
 
@@ -86,6 +88,7 @@ I built **Potstickers** so you can self-host the whole thing in 1 minute with Do
 - **Failed-payment dunning** with strict Stripe HMAC verification, webhook replay deduplication, and SMTP or Resend delivery (plus a local dev outbox preview)
 - **AGPL-3.0 licensed** with a clean `ee/` boundary for enterprise-only features (SSO, multi-workspace, A/B experiments)
 
+Live demo: https://potstickers.jeezlabs.io
 Repo: https://github.com/jh1nresh/potstickers
 
 Happy to answer questions about the Docker setup, SMTP configuration, or Stripe webhook handling!

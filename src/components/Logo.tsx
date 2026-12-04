@@ -20,17 +20,21 @@ export function PotstickersLogo({
         aria-hidden="true"
         className="shrink-0"
       >
-        <rect width="32" height="32" rx="7" fill="#B84426" />
+        {/* Roasted terracotta rounded subscription card */}
+        <rect x="2" y="6" width="26" height="20" rx="5" fill="#B84426" />
+        {/* Warm ivory EMV card chip */}
+        <rect x="6" y="14" width="5" height="4" rx="1" fill="#FDFBF7" />
+        {/* Subtle pressed seam where retention clasp grips the card */}
+        <rect x="15" y="12" width="1.5" height="8" fill="#8E3019" />
+        {/* Warm brass retention clasp clipping the right edge */}
+        <rect x="16" y="12" width="14" height="8" rx="3" fill="#C89F56" />
+        {/* Folded brass edge wrapping around the card perimeter */}
         <path
-          d="M7.5 20.5C7.5 14.8 11.2 11 16 11C20.8 11 24.5 14.8 24.5 20.5C24.5 21.5 23.7 22.25 22.7 22.25H9.3C8.3 22.25 7.5 21.5 7.5 20.5Z"
-          fill="#FDFBF7"
+          d="M26 12H27.5C28.8807 12 30 13.1193 30 14.5V17.5C30 18.8807 28.8807 20 27.5 20H26V12Z"
+          fill="#9C7735"
         />
-        <path
-          d="M12.5 12L13.4 14.8M16 11.2V14.5M19.5 12L18.6 14.8"
-          stroke="#B84426"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-        />
+        {/* Clean warm ivory clasp bar detail */}
+        <rect x="18" y="15" width="5" height="2" rx="1" fill="#FDFBF7" />
       </svg>
       {showWordmark && (
         <span

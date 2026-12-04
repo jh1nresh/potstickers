@@ -17,7 +17,10 @@ export interface DatabaseRuntimeInfo {
 
 export function detectDatabaseRuntime(): DatabaseRuntimeInfo {
   const pgUrl = process.env.DATABASE_URL?.trim();
-  const sqlitePath = process.env.DATABASE_PATH?.trim() || "./data/potstickers.db";
+  const defaultSqlitePath = process.env.VERCEL
+    ? "/tmp/potstickers/potstickers.db"
+    : "./data/potstickers.db";
+  const sqlitePath = process.env.DATABASE_PATH?.trim() || defaultSqlitePath;
 
   if (pgUrl && (pgUrl.startsWith("postgres://") || pgUrl.startsWith("postgresql://"))) {
     return {

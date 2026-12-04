@@ -35,9 +35,13 @@ export function hashSecret(raw: string): string {
 }
 
 function resolveDbPath(overridePath?: string): string {
-  const configured = overridePath ?? process.env.DATABASE_PATH ?? "./data/potstickers.db";
-  if (configured === ":memory:") return ":memory:";
-  return path.isAbsolute(configured) ? configured : path.resolve(process.cwd(), configured);
+  const defaultPath = process.env.VERCEL
+    ? "/tmp/potstickers/potstickers.db"
+    : "./data/potstickers.db";
+  const configured = overridePath ?? process.env.DATABASE_PATH?.trim() ?? defaultPath;
+  const resolved = configured || defaultPath;
+  if (resolved === ":memory:") return ":memory:";
+  return path.isAbsolute(resolved) ? resolved : path.resolve(process.cwd(), resolved);
 }
 
 function initSchema(db: DatabaseSync): void {

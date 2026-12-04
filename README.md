@@ -3,6 +3,8 @@
 **The open-source Churnkey alternative.** Drop-in Stripe cancel flows, rule-based retention offers, and HMAC-verified idempotent failed-payment dunning — without paying **$250+/month** or a revenue-share tax on the MRR you save.
 
 > Self-host free forever under **GNU AGPL-3.0**, or run **Potstickers Cloud Pro** for **$29/mo flat**.
+>
+> **Live Demo:** https://potstickers.jeezlabs.io · **Founder Dashboard:** https://potstickers.jeezlabs.io/dashboard · **Standalone Widget:** https://potstickers.jeezlabs.io/widget
 
 ![Potstickers Landing & Live Cancel Flow](./docs/landing-unslop.png)
 
