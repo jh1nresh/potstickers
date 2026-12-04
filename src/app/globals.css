@@ -2,16 +2,43 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --ease-unslop: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @layer base {
   html {
     background-color: #f7f4ee;
     color: #1f1b16;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
   }
 
   body {
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  button,
+  [role="button"] {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+}
+
+/* Prevent iOS Safari input auto-zoom on coarse touch pointers without disabling user zoom */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
   }
 }
 
@@ -19,12 +46,11 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Signature detail: 1px dashed terracotta receipt-perforation rule for saved retention offers */
+/* Signature detail: 1px dashed terracotta receipt-perforation rule */
 .receipt-rule {
   border-top: 1px dashed rgba(184, 68, 38, 0.42);
 }
 
-/* Single calm entrance animation (transform + opacity only) */
 @keyframes riseIn {
   from {
     opacity: 0;
@@ -36,28 +62,17 @@
   }
 }
 
-.animate-rise {
-  animation: riseIn 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
+.animate-rise { animation: riseIn 320ms var(--ease-unslop) both; }
+.animate-rise-delay-1 { animation: riseIn 320ms var(--ease-unslop) 40ms both; }
+.animate-rise-delay-2 { animation: riseIn 320ms var(--ease-unslop) 80ms both; }
+.animate-rise-delay-3 { animation: riseIn 340ms var(--ease-unslop) 120ms both; }
 
-.animate-rise-delay-1 {
-  animation: riseIn 380ms cubic-bezier(0.22, 1, 0.36, 1) 50ms both;
-}
-
-.animate-rise-delay-2 {
-  animation: riseIn 380ms cubic-bezier(0.22, 1, 0.36, 1) 100ms both;
-}
-
-.animate-rise-delay-3 {
-  animation: riseIn 420ms cubic-bezier(0.22, 1, 0.36, 1) 150ms both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-rise,
-  .animate-rise-delay-1,
-  .animate-rise-delay-2,
-  .animate-rise-delay-3 {
-    animation: none;
+/* Interruptible toast transition using @starting-style */
+.toast-enter {
+  transition: transform 220ms var(--ease-unslop), opacity 220ms var(--ease-unslop);
+  @starting-style {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
   }
 }
 
@@ -69,19 +84,20 @@ input[type="range"].potstickers-range {
   border-radius: 9999px;
   background: rgba(31, 27, 22, 0.14);
   outline: none;
+  touch-action: pan-y;
 }
 
 input[type="range"].potstickers-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   border-radius: 9999px;
   background: #b84426;
   border: 2px solid #fdfbf7;
   box-shadow: 0 1px 3px rgba(31, 27, 22, 0.25);
   cursor: pointer;
-  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 150ms var(--ease-unslop);
 }
 
 input[type="range"].potstickers-range::-webkit-slider-thumb:active {
@@ -89,11 +105,30 @@ input[type="range"].potstickers-range::-webkit-slider-thumb:active {
 }
 
 input[type="range"].potstickers-range::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   border-radius: 9999px;
   background: #b84426;
   border: 2px solid #fdfbf7;
   box-shadow: 0 1px 3px rgba(31, 27, 22, 0.25);
   cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  input[type="range"].potstickers-range::-webkit-slider-thumb:hover {
+    transform: scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise,
+  .animate-rise-delay-1,
+  .animate-rise-delay-2,
+  .animate-rise-delay-3 {
+    animation: none;
+  }
+  .toast-enter,
+  input[type="range"].potstickers-range::-webkit-slider-thumb {
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -92,32 +92,12 @@ Add one script tag to your billing settings page:
 
 ## Architecture
 
-```text
-potstickers/
-├── src/
-│   ├── app/
-│   │   ├── page.tsx                              # Editorial landing + live interactive widget
-│   │   ├── widget/page.tsx                       # Standalone & iframe embed cancel flow
-│   │   ├── dashboard/page.tsx                    # Founder analytics, rules & webhook simulator
-│   │   ├── embed.js/route.ts                     # Drop-in vanilla JS modal loader
-│   │   └── api/
-│   │       ├── widget/config|session|[id]/complete  # Public widget API (pk_ key auth)
-│   │       ├── webhooks/stripe|simulate          # HMAC-verified idempotent dunning engine
-│   │       ├── rules/ & dunning/rules/           # Offer & dunning sequence CRUD
-│   │       ├── dashboard/ & api-keys/rotate/     # Admin telemetry & key rotation
-│   │       └── auth/session/                     # Signed HttpOnly session auth
-│   └── lib/
-│       ├── db.ts & db-adapter.ts                 # Node 22 SQLite + Postgres runtime adapter
-│       ├── retention.ts                          # Deterministic MRR & rule routing math
-│       ├── stripe.ts                             # Stripe SDK + HMAC webhook verification
-│       ├── dunning.ts & mailer.ts                # Idempotent dunning + Resend/SMTP/Outbox
-│       └── auth.ts                               # SHA-256 key hashing + HMAC session tokens
-├── db/postgres-schema.sql                        # Production PostgreSQL schema mirror
-├── ee/                                           # Enterprise Open-Core boundary (SSO, workspaces, A/B)
-├── tests/                                        # Unit, API & invariant/property test suite
-├── Dockerfile & docker-compose.yml               # 1-minute self-hosting
-└── LICENSE                                       # Full GNU AGPL-3.0
-```
+- `src/app/` — Next.js App Router pages (`/`, `/widget`, `/dashboard`), `/embed.js` loader, and API routes under `src/app/api/`
+- `src/components/` — Interactive cancel flow widget, founder dashboard, MRR chart, and savings calculator
+- `src/lib/` — SQLite/Postgres data layer with O(1) trigger rollups, retention math, Stripe SDK & HMAC verification, idempotent dunning, and auth
+- `db/` — Production PostgreSQL schema mirror (`db/postgres-schema.sql`)
+- `ee/` — Enterprise Open-Core boundary (SSO, multi-workspace, A/B experiments) gated behind `POTSTICKERS_EE_LICENSE_KEY`
+- `tests/` — Unit, API boundary, randomized property, and executable repo-invariant test suites
 
 ---
 

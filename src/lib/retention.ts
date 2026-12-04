@@ -1,75 +1,29 @@
-import type {
-  CancelOutcome,
-  ExitReasonCode,
-  ExitReasonMeta,
-  OfferRule,
-  OfferType,
-} from "./types";
+import type { CancelOutcome, ExitReasonCode, ExitReasonMeta, OfferRule, OfferType } from "./types";
 
 export const EXIT_REASONS: ExitReasonMeta[] = [
-  {
-    code: "too_expensive",
-    label: "Too expensive for our current budget",
-    helper: "Pricing doesn't match how much we're using right now",
-  },
-  {
-    code: "missing_features",
-    label: "Missing features we need",
-    helper: "A workflow or integration we rely on isn't supported yet",
-  },
-  {
-    code: "switching_competitor",
-    label: "Switching to another tool",
-    helper: "Consolidating our stack or moving to a different provider",
-  },
-  {
-    code: "temporary_pause",
-    label: "Taking a temporary break",
-    helper: "Project is paused for a few weeks and we'll be back later",
-  },
-  {
-    code: "technical_issues",
-    label: "Ran into bugs or technical issues",
-    helper: "Performance, reliability, or setup friction got in the way",
-  },
-  {
-    code: "other",
-    label: "Other reason",
-    helper: "Something else — tell us what happened",
-  },
+  { code: "too_expensive", label: "Too expensive for our current budget", helper: "Pricing doesn't match how much we're using right now" },
+  { code: "missing_features", label: "Missing features we need", helper: "A workflow or integration we rely on isn't supported yet" },
+  { code: "switching_competitor", label: "Switching to another tool", helper: "Consolidating our stack or moving to a different provider" },
+  { code: "temporary_pause", label: "Taking a temporary break", helper: "Project is paused for a few weeks and we'll be back later" },
+  { code: "technical_issues", label: "Ran into bugs or technical issues", helper: "Performance, reliability, or setup friction got in the way" },
+  { code: "other", label: "Other reason", helper: "Something else — tell us what happened" },
 ];
 
 export const EXIT_REASON_CODES: ExitReasonCode[] = EXIT_REASONS.map((r) => r.code);
 
-export function isExitReasonCode(value: string): value is ExitReasonCode {
-  return EXIT_REASON_CODES.includes(value as ExitReasonCode);
-}
+const REASON_LABELS = new Map(EXIT_REASONS.map((r) => [r.code, r.label]));
+const clampInt = (n: number, min: number, max: number, fallback: number): number =>
+  Number.isFinite(n) ? Math.max(min, Math.min(max, Math.round(n))) : fallback;
 
-export function getExitReasonLabel(code: ExitReasonCode): string {
-  return EXIT_REASONS.find((r) => r.code === code)?.label ?? "Other reason";
-}
-
-export function clampDiscountPercent(percent: number): number {
-  if (!Number.isFinite(percent)) return 0;
-  return Math.max(0, Math.min(95, Math.round(percent)));
-}
-
-export function clampDurationMonths(months: number): number {
-  if (!Number.isFinite(months)) return 1;
-  return Math.max(1, Math.min(24, Math.round(months)));
-}
-
-export function clampPauseMonths(months: number): number {
-  if (!Number.isFinite(months)) return 1;
-  return Math.max(1, Math.min(6, Math.round(months)));
-}
+export const isExitReasonCode = (v: string): v is ExitReasonCode => REASON_LABELS.has(v as ExitReasonCode);
+export const getExitReasonLabel = (code: ExitReasonCode): string => REASON_LABELS.get(code) ?? "Other reason";
+export const clampDiscountPercent = (p: number): number => clampInt(p, 0, 95, 0);
+export const clampDurationMonths = (m: number): number => clampInt(m, 1, 24, 1);
+export const clampPauseMonths = (m: number): number => clampInt(m, 1, 6, 1);
 
 /**
- * Deterministic MRR preservation math.
- * Invariants:
- * - Always returns an integer >= 0
- * - Never exceeds original mrrCents (even if discount/downgrade inputs are malformed)
- * - Canceled always returns 0
+ * Deterministic MRR preservation math (exact integer cents, overflow-safe).
+ * Invariants: integer, 0 <= saved <= safeMrr, canceled always 0.
  */
 export function calculateSavedMrrCents(params: {
   mrrCents: number;
@@ -79,87 +33,55 @@ export function calculateSavedMrrCents(params: {
   downgradePriceCents?: number;
 }): number {
   const safeMrr = Number.isFinite(params.mrrCents)
-    ? Math.max(0, Math.round(params.mrrCents))
+    ? Math.max(0, Math.min(Number.MAX_SAFE_INTEGER, Math.round(params.mrrCents)))
     : 0;
-
-  if (!params.accepted || safeMrr === 0) {
-    return 0;
-  }
+  if (!params.accepted || safeMrr === 0) return 0;
 
   switch (params.offerType) {
     case "discount": {
-      const pct = clampDiscountPercent(params.discountPercent ?? 0);
-      const retained = Math.round((safeMrr * (100 - pct)) / 100);
+      const keepPct = 100 - clampDiscountPercent(params.discountPercent ?? 0);
+      // Overflow-safe integer rounding for arbitrary safe integer MRR
+      const retained = Math.floor(safeMrr / 100) * keepPct + Math.round(((safeMrr % 100) * keepPct) / 100);
       return Math.max(0, Math.min(safeMrr, retained));
     }
-    case "pause": {
-      // Pausing preserves the subscriber relationship & recurring MRR upon resume.
-      return safeMrr;
-    }
-    case "downgrade": {
-      const downgradeCents = Number.isFinite(params.downgradePriceCents)
-        ? Math.max(0, Math.round(params.downgradePriceCents ?? 0))
-        : 0;
-      return Math.min(safeMrr, downgradeCents);
-    }
-    case "feedback": {
-      return safeMrr;
-    }
-  }
-}
-
-export function outcomeForOfferType(offerType: OfferType, accepted: boolean): CancelOutcome {
-  if (!accepted) return "canceled";
-  switch (offerType) {
-    case "discount":
-      return "saved_discount";
     case "pause":
-      return "saved_pause";
-    case "downgrade":
-      return "saved_downgrade";
     case "feedback":
-      return "saved_feedback";
+      return safeMrr;
+    case "downgrade": {
+      const dg = Number.isFinite(params.downgradePriceCents)
+        ? Math.max(0, Math.min(Number.MAX_SAFE_INTEGER, Math.round(params.downgradePriceCents ?? 0)))
+        : 0;
+      return Math.min(safeMrr, dg);
+    }
   }
 }
 
-export function isSavedOutcome(outcome: CancelOutcome): boolean {
-  return (
-    outcome === "saved_discount" ||
-    outcome === "saved_pause" ||
-    outcome === "saved_downgrade" ||
-    outcome === "saved_feedback"
-  );
-}
+export const outcomeForOfferType = (offerType: OfferType, accepted: boolean): CancelOutcome =>
+  accepted ? (`saved_${offerType}` as CancelOutcome) : "canceled";
 
-/**
- * Save rate percentage bounded strictly within [0, 100] with 1 decimal precision.
- */
+export const isSavedOutcome = (outcome: CancelOutcome): boolean => outcome.startsWith("saved_");
+
 export function calculateSaveRate(savedCount: number, totalCompleted: number): number {
   if (!Number.isFinite(totalCompleted) || totalCompleted <= 0) return 0;
   if (!Number.isFinite(savedCount) || savedCount <= 0) return 0;
-  const clampedSaved = Math.min(savedCount, totalCompleted);
-  return Math.round((clampedSaved / totalCompleted) * 1000) / 10;
+  return Math.round((Math.min(savedCount, totalCompleted) / totalCompleted) * 1000) / 10;
 }
 
-/**
- * Routes an exit reason to the best active OfferRule.
- * 1. Exact active match for `reasonCode` (ordered by priority ascending)
- * 2. Fallback active rule for `"other"`
- * 3. First active rule in list
- * 4. Safe built-in fallback rule if all rules were deactivated
- */
 export function selectOfferRule(rules: OfferRule[], reasonCode: ExitReasonCode): OfferRule {
-  const activeRules = rules
-    .filter((r) => r.active)
-    .sort((a, b) => a.priority - b.priority);
+  let exact: OfferRule | undefined;
+  let otherFallback: OfferRule | undefined;
+  let firstActive: OfferRule | undefined;
 
-  const exact = activeRules.find((r) => r.reason_code === reasonCode);
+  for (const r of rules) {
+    if (!r.active) continue;
+    if (!firstActive || r.priority < firstActive.priority) firstActive = r;
+    if (r.reason_code === reasonCode && (!exact || r.priority < exact.priority)) exact = r;
+    if (r.reason_code === "other" && (!otherFallback || r.priority < otherFallback.priority)) otherFallback = r;
+  }
+
   if (exact) return exact;
-
-  const otherFallback = activeRules.find((r) => r.reason_code === "other");
   if (otherFallback) return otherFallback;
-
-  if (activeRules.length > 0) return activeRules[0];
+  if (firstActive) return firstActive;
 
   return {
     id: "fallback-rule",
@@ -168,8 +90,7 @@ export function selectOfferRule(rules: OfferRule[], reasonCode: ExitReasonCode):
     reason_label: getExitReasonLabel(reasonCode),
     offer_type: "discount",
     headline: "Stay for 25% off your next 3 months",
-    description:
-      "We'd hate to see you leave. Take 25% off while you decide if we're still the right fit.",
+    description: "We'd hate to see you leave. Take 25% off while you decide if we're still the right fit.",
     cta_label: "Claim 25% off for 3 months",
     discount_percent: 25,
     duration_months: 3,
@@ -182,30 +103,26 @@ export function selectOfferRule(rules: OfferRule[], reasonCode: ExitReasonCode):
   };
 }
 
+const currencyFormatters = new Map<string, Intl.NumberFormat>();
+
 export function formatCurrencyCents(cents: number, currency = "USD"): string {
-  const amount = Math.round((Number.isFinite(cents) ? cents : 0) / 100);
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: currency.toUpperCase(),
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(amount);
+  const code = /^[A-Za-z]{3}$/.test(currency) ? currency.toUpperCase() : "USD";
+  let fmt = currencyFormatters.get(code);
+  if (!fmt) {
+    try {
+      fmt = new Intl.NumberFormat("en-US", { style: "currency", currency: code, minimumFractionDigits: 0, maximumFractionDigits: 0 });
+    } catch {
+      fmt = currencyFormatters.get("USD") ?? new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 0, maximumFractionDigits: 0 });
+    }
+    currencyFormatters.set(code, fmt);
+  }
+  const safe = Number.isFinite(cents) ? Math.max(0, cents) : 0;
+  return fmt.format(Math.round(safe / 100));
 }
 
 export function renderDunningTemplate(
   template: string,
-  vars: {
-    customer_email: string;
-    amount: string;
-    invoice_id: string;
-    update_payment_url: string;
-    company_name: string;
-  }
+  vars: { customer_email: string; amount: string; invoice_id: string; update_payment_url: string; company_name: string }
 ): string {
-  return template
-    .replaceAll("{{customer_email}}", vars.customer_email)
-    .replaceAll("{{amount}}", vars.amount)
-    .replaceAll("{{invoice_id}}", vars.invoice_id)
-    .replaceAll("{{update_payment_url}}", vars.update_payment_url)
-    .replaceAll("{{company_name}}", vars.company_name);
+  return template.replace(/\{\{(customer_email|amount|invoice_id|update_payment_url|company_name)\}\}/g, (_, k: keyof typeof vars) => vars[k]);
 }

@@ -1,10 +1,4 @@
-/**
- * Database Adapter Abstraction
- *
- * Potstickers boots with zero-config embedded SQLite by default (`DATABASE_PATH`).
- * For high-throughput multi-instance self-hosting, PostgreSQL schema readiness is provided
- * in `db/postgres-schema.sql` and `docker-compose.yml` (`--profile postgres`).
- */
+import path from "path";
 
 export type DatabaseDialect = "sqlite" | "postgres";
 
@@ -15,14 +9,20 @@ export interface DatabaseRuntimeInfo {
   postgresReady: boolean;
 }
 
+export function getDefaultSqlitePath(): string {
+  return process.env.VERCEL ? "/tmp/potstickers/potstickers.db" : "./data/potstickers.db";
+}
+
+export function resolveDbPath(overridePath?: string): string {
+  const fallback = getDefaultSqlitePath();
+  const resolved = (overridePath ?? process.env.DATABASE_PATH?.trim() ?? fallback) || fallback;
+  if (resolved === ":memory:") return ":memory:";
+  return path.isAbsolute(resolved) ? resolved : path.resolve(process.cwd(), resolved);
+}
+
 export function detectDatabaseRuntime(): DatabaseRuntimeInfo {
   const pgUrl = process.env.DATABASE_URL?.trim();
-  const defaultSqlitePath = process.env.VERCEL
-    ? "/tmp/potstickers/potstickers.db"
-    : "./data/potstickers.db";
-  const sqlitePath = process.env.DATABASE_PATH?.trim() || defaultSqlitePath;
-
-  if (pgUrl && (pgUrl.startsWith("postgres://") || pgUrl.startsWith("postgresql://"))) {
+  if (pgUrl && /^postgres(ql)?:\/\//.test(pgUrl)) {
     return {
       dialect: "postgres",
       configuredPathOrUrl: pgUrl.replace(/:\/\/([^:]+):([^@]+)@/, "://$1:***@"),
@@ -30,10 +30,9 @@ export function detectDatabaseRuntime(): DatabaseRuntimeInfo {
       postgresReady: true,
     };
   }
-
   return {
     dialect: "sqlite",
-    configuredPathOrUrl: sqlitePath,
+    configuredPathOrUrl: process.env.DATABASE_PATH?.trim() || getDefaultSqlitePath(),
     postgresSchemaPath: "db/postgres-schema.sql",
     postgresReady: true,
   };

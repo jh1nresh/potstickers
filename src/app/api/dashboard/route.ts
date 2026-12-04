@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { authenticateAdminRequest } from "@/lib/auth";
 import {
   getDashboardMetrics,
   listCancelSessions,
@@ -10,51 +9,35 @@ import {
   listWebhookEvents,
 } from "@/lib/db";
 import { detectDatabaseRuntime } from "@/lib/db-adapter";
+import { requireAdmin } from "@/lib/http";
 import { isStripeLiveConfigured } from "@/lib/stripe";
 import { getEnterpriseLicenseStatus } from "@ee/license";
 
 export async function GET(req: NextRequest) {
-  const auth = authenticateAdminRequest(req);
-  if (!auth.ok || !auth.project) {
-    return NextResponse.json(
-      { error: auth.error || "Unauthorized" },
-      { status: auth.status || 401 }
-    );
-  }
-
-  const project = auth.project;
-  const metrics = getDashboardMetrics(project.id);
-  const offerRules = listOfferRules(project.id);
-  const sessions = listCancelSessions(project.id, 40);
-  const dunningRules = listDunningRules(project.id);
-  const dunningCases = listDunningCases(project.id, 30);
-  const webhookEvents = listWebhookEvents(project.id, 30);
-  const emailOutbox = listEmailOutbox(project.id, 30);
+  const auth = requireAdmin(req);
+  if ("response" in auth) return auth.response;
+  const p = auth.project;
 
   return NextResponse.json({
     project: {
-      id: project.id,
-      name: project.name,
-      apiKeyPrefix: project.api_key_prefix,
-      publicKey: project.public_key,
-      webhookSecretPrefix: `${(process.env.STRIPE_WEBHOOK_SECRET?.trim() || project.webhook_secret).slice(0, 14)}...`,
-      brandColor: project.brand_color,
-      createdAt: project.created_at,
+      id: p.id,
+      name: p.name,
+      apiKeyPrefix: p.api_key_prefix,
+      publicKey: p.public_key,
+      webhookSecretPrefix: `${(process.env.STRIPE_WEBHOOK_SECRET?.trim() || p.webhook_secret).slice(0, 14)}...`,
+      brandColor: p.brand_color,
+      createdAt: p.created_at,
     },
-    metrics,
-    offerRules,
-    sessions,
-    dunningRules,
-    dunningCases,
-    webhookEvents,
-    emailOutbox,
+    metrics: getDashboardMetrics(p.id),
+    offerRules: listOfferRules(p.id),
+    sessions: listCancelSessions(p.id, 40),
+    dunningRules: listDunningRules(p.id),
+    dunningCases: listDunningCases(p.id, 30),
+    webhookEvents: listWebhookEvents(p.id, 30),
+    emailOutbox: listEmailOutbox(p.id, 30),
     runtime: {
       stripeMode: isStripeLiveConfigured() ? "live" : "simulated",
-      mailProvider: process.env.RESEND_API_KEY?.trim()
-        ? "resend"
-        : process.env.SMTP_HOST?.trim()
-          ? "smtp"
-          : "local_outbox",
+      mailProvider: process.env.RESEND_API_KEY?.trim() ? "resend" : process.env.SMTP_HOST?.trim() ? "smtp" : "local_outbox",
       database: detectDatabaseRuntime(),
       enterprise: getEnterpriseLicenseStatus(),
     },

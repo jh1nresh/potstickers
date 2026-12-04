@@ -1,13 +1,13 @@
 # Dependencies
-node_modules/
+/node_modules/
 .pnp
 .pnp.*
 
 # Next.js & Vercel
-.next/
-.vercel/
-out/
-build/
+/.next/
+/.vercel/
+/out/
+/build/
 
 # Environment & Secrets
 .env
@@ -15,7 +15,7 @@ build/
 .env.*.local
 
 # SQLite databases & local data
-data/
+/data/
 *.db
 *.db-shm
 *.db-wal
@@ -26,5 +26,5 @@ data/
 *.log
 npm-debug.log*
 .DS_Store
-coverage/
+/coverage/
 tsconfig.tsbuildinfo

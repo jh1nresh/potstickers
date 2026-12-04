@@ -2,15 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { authenticatePublicWidgetKey } from "@/lib/auth";
 import { createCancelSession, listOfferRules } from "@/lib/db";
+import { parseJsonBody, widgetCorsHeaders } from "@/lib/http";
 import { EXIT_REASON_CODES, selectOfferRule } from "@/lib/retention";
 import type { ExitReasonCode } from "@/lib/types";
 
-const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, x-potstickers-key",
-};
-
+const CORS = widgetCorsHeaders("POST");
 const createSessionSchema = z.object({
   apiKey: z.string().min(1).optional(),
   customerId: z.string().min(1).max(120).default("cus_demo_visitor"),
@@ -23,58 +19,32 @@ const createSessionSchema = z.object({
 });
 
 export async function OPTIONS() {
-  return new NextResponse(null, { status: 204, headers: CORS_HEADERS });
+  return new NextResponse(null, { status: 204, headers: CORS });
 }
 
 export async function POST(req: NextRequest) {
-  let rawBody: unknown;
-  try {
-    rawBody = await req.json();
-  } catch {
-    return NextResponse.json(
-      { error: "Invalid JSON payload" },
-      { status: 400, headers: CORS_HEADERS }
-    );
-  }
+  const body = await parseJsonBody(req, createSessionSchema, CORS);
+  if ("response" in body) return body.response;
 
-  const parsed = createSessionSchema.safeParse(rawBody);
-  if (!parsed.success) {
-    return NextResponse.json(
-      { error: "Validation failed", details: parsed.error.flatten() },
-      { status: 400, headers: CORS_HEADERS }
-    );
-  }
-
-  const key = req.headers.get("x-potstickers-key") ?? parsed.data.apiKey;
-  const auth = authenticatePublicWidgetKey(key);
+  const auth = authenticatePublicWidgetKey(req.headers.get("x-potstickers-key") ?? body.data.apiKey);
   if (!auth.ok || !auth.project) {
-    return NextResponse.json(
-      { error: auth.error || "Unauthorized" },
-      { status: auth.status || 401, headers: CORS_HEADERS }
-    );
+    return NextResponse.json({ error: auth.error || "Unauthorized" }, { status: auth.status || 401, headers: CORS });
   }
 
-  const rules = listOfferRules(auth.project.id);
-  const matchedOffer = selectOfferRule(rules, parsed.data.reasonCode);
-
+  const d = body.data;
+  const matchedOffer = selectOfferRule(listOfferRules(auth.project.id), d.reasonCode);
   const session = createCancelSession({
     project_id: auth.project.id,
-    customer_id: parsed.data.customerId.trim(),
-    customer_email: parsed.data.customerEmail.trim().toLowerCase(),
-    subscription_id: parsed.data.subscriptionId.trim(),
-    plan_name: parsed.data.planName.trim(),
-    mrr_cents: parsed.data.mrrCents,
-    reason_code: parsed.data.reasonCode,
-    reason_note: parsed.data.reasonNote.trim(),
+    customer_id: d.customerId.trim(),
+    customer_email: d.customerEmail.trim().toLowerCase(),
+    subscription_id: d.subscriptionId.trim(),
+    plan_name: d.planName.trim(),
+    mrr_cents: d.mrrCents,
+    reason_code: d.reasonCode,
+    reason_note: d.reasonNote.trim(),
     offered_rule_id: matchedOffer.id === "fallback-rule" ? null : matchedOffer.id,
     offer_type: matchedOffer.offer_type,
   });
 
-  return NextResponse.json(
-    {
-      session,
-      offer: matchedOffer,
-    },
-    { status: 201, headers: CORS_HEADERS }
-  );
+  return NextResponse.json({ session, offer: matchedOffer }, { status: 201, headers: CORS });
 }

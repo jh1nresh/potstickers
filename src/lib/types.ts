@@ -7,7 +7,6 @@ export type ExitReasonCode =
   | "other";
 
 export type OfferType = "discount" | "pause" | "downgrade" | "feedback";
-
 export type CancelOutcome =
   | "started"
   | "saved_discount"

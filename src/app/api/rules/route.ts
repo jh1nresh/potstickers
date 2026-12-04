@@ -1,14 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { authenticateAdminRequest } from "@/lib/auth";
 import { listOfferRules, upsertOfferRule } from "@/lib/db";
-import {
-  EXIT_REASON_CODES,
-  clampDiscountPercent,
-  clampDurationMonths,
-  clampPauseMonths,
-  getExitReasonLabel,
-} from "@/lib/retention";
+import { parseJsonBody, requireAdmin } from "@/lib/http";
+import { EXIT_REASON_CODES, clampDiscountPercent, clampDurationMonths, clampPauseMonths, getExitReasonLabel } from "@/lib/retention";
 import type { ExitReasonCode } from "@/lib/types";
 
 const ruleSchema = z.object({
@@ -28,62 +22,34 @@ const ruleSchema = z.object({
 });
 
 export async function GET(req: NextRequest) {
-  const auth = authenticateAdminRequest(req);
-  if (!auth.ok || !auth.project) {
-    return NextResponse.json(
-      { error: auth.error || "Unauthorized" },
-      { status: auth.status || 401 }
-    );
-  }
+  const auth = requireAdmin(req);
+  if ("response" in auth) return auth.response;
   return NextResponse.json({ rules: listOfferRules(auth.project.id) });
 }
 
 export async function PUT(req: NextRequest) {
-  const auth = authenticateAdminRequest(req);
-  if (!auth.ok || !auth.project) {
-    return NextResponse.json(
-      { error: auth.error || "Unauthorized" },
-      { status: auth.status || 401 }
-    );
-  }
+  const auth = requireAdmin(req);
+  if ("response" in auth) return auth.response;
 
-  let rawBody: unknown;
-  try {
-    rawBody = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON payload" }, { status: 400 });
-  }
+  const body = await parseJsonBody(req, ruleSchema);
+  if ("response" in body) return body.response;
+  const d = body.data;
+  const hasDiscount = d.offer_type === "discount" || d.offer_type === "feedback";
 
-  const parsed = ruleSchema.safeParse(rawBody);
-  if (!parsed.success) {
-    return NextResponse.json(
-      { error: "Validation failed", details: parsed.error.flatten() },
-      { status: 400 }
-    );
-  }
-
-  const d = parsed.data;
-  const saved = upsertOfferRule(auth.project.id, {
+  const rule = upsertOfferRule(auth.project.id, {
     reason_code: d.reason_code,
     reason_label: d.reason_label?.trim() || getExitReasonLabel(d.reason_code),
     offer_type: d.offer_type,
     headline: d.headline.trim(),
     description: d.description.trim(),
     cta_label: d.cta_label.trim(),
-    discount_percent:
-      d.offer_type === "discount" || d.offer_type === "feedback"
-        ? clampDiscountPercent(d.discount_percent)
-        : 0,
-    duration_months:
-      d.offer_type === "discount" || d.offer_type === "feedback"
-        ? clampDurationMonths(d.duration_months || 1)
-        : 0,
+    discount_percent: hasDiscount ? clampDiscountPercent(d.discount_percent) : 0,
+    duration_months: hasDiscount ? clampDurationMonths(d.duration_months || 1) : 0,
     pause_months: d.offer_type === "pause" ? clampPauseMonths(d.pause_months || 1) : 0,
     downgrade_plan_name: d.offer_type === "downgrade" ? d.downgrade_plan_name.trim() : "",
     downgrade_price_cents: d.offer_type === "downgrade" ? d.downgrade_price_cents : 0,
     active: d.active,
     priority: d.priority,
   });
-
-  return NextResponse.json({ rule: saved });
+  return NextResponse.json({ rule });
 }

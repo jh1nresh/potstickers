@@ -45,11 +45,15 @@ CREATE TABLE IF NOT EXISTS cancel_sessions (
   offered_rule_id TEXT REFERENCES offer_rules(id) ON DELETE SET NULL,
   offer_type TEXT NOT NULL,
   outcome TEXT NOT NULL CHECK (outcome IN ('started', 'saved_discount', 'saved_pause', 'saved_downgrade', 'saved_feedback', 'canceled')),
-  saved_mrr_cents INTEGER NOT NULL DEFAULT 0 CHECK (saved_mrr_cents >= 0),
+  saved_mrr_cents INTEGER NOT NULL DEFAULT 0 CHECK (
+    saved_mrr_cents >= 0
+    AND saved_mrr_cents <= mrr_cents
+    AND (outcome NOT IN ('started', 'canceled') OR saved_mrr_cents = 0)
+  ),
   stripe_action_mode TEXT NOT NULL DEFAULT 'simulated' CHECK (stripe_action_mode IN ('live', 'simulated')),
   stripe_action_ref TEXT NOT NULL DEFAULT '',
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  completed_at TIMESTAMPTZ
+  completed_at TIMESTAMPTZ CHECK ((outcome = 'started' AND completed_at IS NULL) OR (outcome != 'started' AND completed_at IS NOT NULL))
 );
 
 CREATE TABLE IF NOT EXISTS webhook_events (
@@ -111,6 +115,12 @@ CREATE TABLE IF NOT EXISTS email_outbox (
   UNIQUE (dunning_case_id, step_number)
 );
 
+CREATE INDEX IF NOT EXISTS idx_projects_api_key_hash ON projects(api_key_hash);
+CREATE INDEX IF NOT EXISTS idx_offer_rules_project_prio ON offer_rules(project_id, priority, reason_code);
 CREATE INDEX IF NOT EXISTS idx_cancel_sessions_project_created ON cancel_sessions(project_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_dunning_cases_project_status ON dunning_cases(project_id, status);
+CREATE INDEX IF NOT EXISTS idx_cancel_sessions_metrics ON cancel_sessions(project_id, outcome, reason_code, saved_mrr_cents);
+CREATE INDEX IF NOT EXISTS idx_dunning_cases_project_status ON dunning_cases(project_id, status, amount_cents);
+CREATE INDEX IF NOT EXISTS idx_dunning_cases_project_updated ON dunning_cases(project_id, updated_at DESC);
+CREATE INDEX IF NOT EXISTS idx_webhook_events_project_processed ON webhook_events(project_id, processed_at DESC);
+CREATE INDEX IF NOT EXISTS idx_webhook_events_invoice_type ON webhook_events(project_id, stripe_invoice_id, event_type);
 CREATE INDEX IF NOT EXISTS idx_email_outbox_project_sent ON email_outbox(project_id, sent_at DESC);
