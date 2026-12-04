@@ -77,35 +77,47 @@ export default function HomePage() {
 
       {/* Scene Hero + Rising Live Interactive Cancel Flow */}
       <section className="relative overflow-hidden border-b border-stone-hairline">
-        {/* Full-bleed morning-light stoneware steamer scene with soft edge fades */}
+        {/* Subscription retention payment cards scene anchored right with seamless stone fades */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[560px] select-none sm:h-[620px] lg:h-[660px]"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[500px] select-none sm:h-[540px]"
         >
-          <img
-            src="/images/hero-scene.webp"
-            alt="Stoneware pot and bamboo steamer basket on a linen table in morning light"
-            fetchPriority="high"
-            width={1376}
-            height={768}
-            className="h-full w-full object-cover object-[76%_54%]"
-          />
-          {/* Left calm fade for headline legibility */}
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(90deg, #F7F4EE 0%, rgba(247,244,238,0.95) 28%, rgba(247,244,238,0.68) 46%, rgba(247,244,238,0.12) 64%, rgba(247,244,238,0) 78%)",
-            }}
-          />
-          {/* Top & bottom soft fades so zero rectangular edge exists */}
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(180deg, rgba(247,244,238,0.72) 0%, rgba(247,244,238,0) 14%, rgba(247,244,238,0) 68%, rgba(247,244,238,0.86) 88%, #F7F4EE 100%)",
-            }}
-          />
+          <div className="relative mx-auto h-full max-w-[1440px]">
+            <div className="absolute right-0 top-0 h-full w-full max-w-[968px] lg:right-8">
+              <img
+                src="/images/hero-scene.webp"
+                alt="Matte ivory and terracotta payment cards clipped together with a brass retention clasp and perforated offer coupon on warm linen"
+                fetchPriority="high"
+                width={1376}
+                height={768}
+                className="h-full w-full object-cover object-right opacity-25 md:opacity-50 lg:object-center lg:opacity-100"
+              />
+              {/* Left calm fade for headline legibility and seamless left edge */}
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(90deg, #F7F4EE 0%, rgba(247,244,238,0.92) 20%, rgba(247,244,238,0) 45%)",
+                }}
+              />
+              {/* Right subtle fade for ultrawide screens */}
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(270deg, #F7F4EE 0%, rgba(247,244,238,0) 11%)",
+                }}
+              />
+              {/* Top & bottom soft fades so zero rectangular edge exists */}
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(180deg, #F7F4EE 0%, rgba(247,244,238,0) 16%, rgba(247,244,238,0) 82%, #F7F4EE 100%)",
+                }}
+              />
+            </div>
+          </div>
         </div>
 
         <div className="relative mx-auto max-w-[1160px] px-6 sm:px-8">
